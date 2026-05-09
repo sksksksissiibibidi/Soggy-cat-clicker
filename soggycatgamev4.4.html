@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>soggy cat empire</title>
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Spline Sans Mono',monospace;
+  overflow:hidden;position:relative;
+  background:linear-gradient(135deg,#f9a06a 0%,#f78fa0 22%,#c89fd4 45%,#9bbde8 68%,#7ed8d4 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(210deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 50%,rgba(255,200,230,.12) 100%);
+  animation:shimmer 8s ease-in-out infinite alternate;
+}
+@keyframes shimmer{0%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.04)}}
+
+#bg{position:fixed;inset:-40px;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(22px) brightness(0.55) saturate(0.6);opacity:0.28;z-index:0;transition:background-image .5s;mix-blend-mode:multiply;}
+
+#rain-canvas{position:fixed;inset:0;pointer-events:none;z-index:1;}
+#gold-canvas{position:fixed;inset:0;z-index:2;pointer-events:none;}
+#burst-canvas{position:fixed;inset:0;pointer-events:none;z-index:99;}
+
+.center{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;transition:margin-right .35s cubic-bezier(.32,0,.1,1);padding:20px;}
+
+#counter{color:#fff;font-size:1.2rem;font-weight:600;text-shadow:0 2px 12px rgba(0,0,0,.35);letter-spacing:.04em;user-select:none;text-align:center;line-height:1.5;background:rgba(0,0,0,.18);backdrop-filter:blur(8px);border-radius:16px;padding:10px 22px;border:1px solid rgba(255,255,255,.2);}
+#counter .sub{display:block;font-size:.72rem;color:rgba(255,240,150,.9);margin-top:3px;}
+
+#cat{width:min(310px,78vw);border-radius:22px;box-shadow:0 12px 48px rgba(0,0,0,.28),0 0 0 3px rgba(255,255,255,.25);display:block;cursor:pointer;transform-style:preserve-3d;will-change:transform;transition:filter .1s;-webkit-tap-highlight-color:transparent;}
+#cat:active{filter:brightness(1.25)}
+
+#passive{color:rgba(255,255,255,.85);font-size:.78rem;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.3);user-select:none;background:rgba(0,0,0,.15);border-radius:10px;padding:5px 14px;backdrop-filter:blur(6px);}
+
+.gold-popup{position:fixed;pointer-events:none;z-index:100;color:#ffe14a;font-size:1rem;font-weight:700;text-shadow:0 2px 8px #a06000;font-family:'Spline Sans Mono',monospace;animation:popUp .9s ease-out forwards;}
+@keyframes popUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.3)}}
+
+/* ── BOTTOM BUTTONS ── */
+#shop-btn{position:fixed;bottom:28px;right:24px;width:64px;height:64px;border-radius:50%;background:rgba(255,220,80,.3);backdrop-filter:blur(12px);border:2px solid rgba(255,220,80,.6);box-shadow:0 4px 24px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.8rem;z-index:10;transition:transform .15s,background .15s;-webkit-tap-highlight-color:transparent;}
+#shop-btn:hover{transform:scale(1.1);background:rgba(255,220,80,.45)}
+#shop-btn:active{transform:scale(.93)}
+
+/* ── GARDEN BUTTON ── */
+#garden-btn{
+  position:fixed;bottom:100px;right:24px;width:64px;height:64px;border-radius:50%;
+  background:rgba(80,200,120,.25);backdrop-filter:blur(12px);
+  border:2px solid rgba(80,220,130,.6);
+  box-shadow:0 4px 24px rgba(0,0,0,.2),0 0 20px rgba(80,220,120,.2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:1.65rem;z-index:10;transition:transform .15s,background .15s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+  overflow:hidden;padding:0;
+}
+#garden-btn:hover{transform:scale(1.1);background:rgba(80,200,120,.45);box-shadow:0 4px 28px rgba(0,0,0,.25),0 0 30px rgba(80,220,120,.35)}
+#garden-btn:active{transform:scale(.93)}
+#garden-btn .garden-btn-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+.garden-notify{position:absolute;top:-3px;right:-3px;width:18px;height:18px;background:#ff4a6a;border-radius:50%;border:2px solid rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:#fff;z-index:11;}
+.garden-notify.show{display:flex;}
+.garden-ready-toast{position:fixed;bottom:180px;right:24px;background:rgba(10,30,12,.92);backdrop-filter:blur(10px);border:1px solid rgba(80,220,100,.4);border-radius:12px;padding:10px 14px;font-size:.72rem;color:#7fff90;font-family:'Spline Sans Mono',monospace;box-shadow:0 4px 20px rgba(0,0,0,.4),0 0 16px rgba(80,220,100,.15);z-index:12;opacity:0;transform:translateX(20px);pointer-events:none;transition:all .3s ease;max-width:200px;}
+.garden-ready-toast.show{opacity:1;transform:translateX(0)}
+
+/* ── SHOP PANEL ── */
+#shop{position:fixed;bottom:0;right:0;width:min(560px,100vw);height:86dvh;background:rgba(10,6,4,.94);backdrop-filter:blur(24px);border-top-left-radius:28px;border:1px solid rgba(255,200,60,.2);border-bottom:none;border-right:none;z-index:20;transform:translateY(110%);transition:transform .35s cubic-bezier(.32,0,.1,1);display:flex;flex-direction:column;overflow:hidden;}
+#shop.open{transform:translateY(0)}
+
+@media(min-width:700px){
+  #shop{top:0;bottom:0;right:0;width:520px;height:100dvh;border-radius:0;border-left:1px solid rgba(255,200,60,.2);border-top:none;border-bottom:none;border-right:none;transform:translateX(110%);}
+  #shop.open{transform:translateX(0)}
+  body.shop-open .center{margin-right:260px}
+  #cat{width:min(420px,44vw)}
+  #counter{font-size:1.4rem}
+  #passive{font-size:.88rem;padding:7px 18px}
+  .center{gap:18px}
+}
+@media(min-width:1100px){
+  #cat{width:480px}
+  #counter{font-size:1.6rem;padding:13px 30px}
+  #passive{font-size:.95rem}
+  .center{gap:22px}
+  body.shop-open .center{margin-right:280px}
+}
+@media(min-width:1400px){
+  #cat{width:540px}
+  #counter{font-size:1.75rem}
+  #shop{width:560px}
+  body.shop-open .center{margin-right:300px}
+}
+
+.shop-header{padding:18px 24px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,200,60,.13);flex-shrink:0;gap:10px;}
+.shop-header h2{color:#ffd84a;font-size:1.08rem;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+#coins-display{color:#ffd84a;font-size:.92rem;font-weight:600;white-space:nowrap}
+#close-shop{background:none;border:none;color:rgba(255,255,255,.4);font-size:1.6rem;cursor:pointer;padding:0;flex-shrink:0;line-height:1}
+#close-shop:hover{color:#fff}
+
+.shop-tabs{display:flex;flex-shrink:0;border-bottom:1px solid rgba(255,200,60,.1);overflow-x:auto;scrollbar-width:none}
+.shop-tabs::-webkit-scrollbar{display:none}
+.tab-btn{flex:1;min-width:55px;padding:11px 4px;background:none;border:none;color:rgba(255,255,255,.4);font-family:'Spline Sans Mono',monospace;font-size:.65rem;cursor:pointer;transition:color .15s,background .15s;letter-spacing:.02em;white-space:nowrap;}
+.tab-btn.active{color:#ffd84a;background:rgba(255,200,60,.09);border-bottom:2px solid #ffd84a}
+.tab-btn:hover{color:#fff}
+.tab-btn.prestige-tab{color:rgba(100,200,255,.55)}
+.tab-btn.prestige-tab.active{color:#60d0ff;background:rgba(60,160,255,.09);border-bottom:2px solid #60d0ff}
+.tab-btn.skin-tab{color:rgba(200,150,255,.55)}
+.tab-btn.skin-tab.active{color:#d090ff;background:rgba(160,80,255,.09);border-bottom:2px solid #d090ff}
+.tab-btn.stats-tab{color:rgba(100,255,180,.55)}
+.tab-btn.stats-tab.active{color:#50ffb0;background:rgba(40,200,120,.09);border-bottom:2px solid #50ffb0}
+.tab-btn.settings-tab{color:rgba(200,200,200,.5)}
+.tab-btn.settings-tab.active{color:#eee;background:rgba(200,200,200,.09);border-bottom:2px solid #eee}
+
+.tab-content{display:none;flex:1;overflow:hidden;flex-direction:column}
+.tab-content.active{display:flex}
+
+/* BUY QUANTITY BAR */
+.buy-qty-bar{display:flex;gap:6px;padding:10px 17px 6px;flex-shrink:0;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,200,60,.08);}
+.qty-btn{flex:1;padding:7px 4px;border-radius:8px;border:1.5px solid rgba(255,200,60,.2);background:rgba(255,200,60,.06);color:rgba(255,255,255,.5);font-family:'Spline Sans Mono',monospace;font-size:.7rem;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.03em;}
+.qty-btn.active{background:rgba(255,200,60,.22);border-color:#ffd84a;color:#ffd84a;}
+.qty-btn:hover{background:rgba(255,200,60,.15);color:#fff;}
+
+.shop-items{overflow-y:auto;flex:1;padding:13px 17px 28px;display:flex;flex-direction:column;gap:10px}
+.shop-items::-webkit-scrollbar{width:4px}
+.shop-items::-webkit-scrollbar-thumb{background:rgba(255,200,60,.2);border-radius:4px}
+
+.item-icon-img{width:48px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0;border:1px solid rgba(255,200,60,.25);pointer-events:none;}
+.item{background:rgba(255,255,255,.06);border:1px solid rgba(255,200,60,.13);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:background .15s,transform .1s,border-color .15s;-webkit-tap-highlight-color:transparent;user-select:none;min-height:80px;position:relative;}
+.item *{pointer-events:none;}
+.item:hover{background:rgba(255,200,60,.15);border-color:rgba(255,200,60,.4);}
+.item:active{transform:scale(.97);background:rgba(255,200,60,.25);}
+.item.cant-afford{opacity:.3;cursor:not-allowed}
+.item.cant-afford:hover{background:rgba(255,255,255,.06);border-color:rgba(255,200,60,.13);}
+.item.cant-afford:active{transform:none;}
+.item-info{flex:1;min-width:0}
+.item-name{color:#fff;font-size:.86rem;font-weight:600;letter-spacing:.03em}
+.item-desc{color:rgba(255,255,255,.4);font-size:.71rem;margin-top:3px;line-height:1.4}
+.item-bonus{color:#7df;font-size:.68rem;margin-top:3px}
+.item-right{
+  text-align:right;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:2px;
+  min-width:80px;
+  max-width:110px;
+}
+.item-cost{color:#ffd84a;font-size:.86rem;font-weight:600}
+.item-owned{color:rgba(255,255,255,.25);font-size:.68rem;margin-top:2px}
+.item-qty-badge{
+  color:rgba(150,220,255,.6);
+  font-size:.62rem;
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+
+.rebirth-info{padding:18px 20px 14px;border-bottom:1px solid rgba(255,100,40,.15);flex-shrink:0}
+.rebirth-info p{color:rgba(255,255,255,.55);font-size:.78rem;line-height:1.75;margin-bottom:12px}
+.rebirth-stat{color:#ff9f43;font-size:.88rem;font-weight:600;margin-bottom:10px}
+#rebirth-btn{width:100%;padding:15px;border-radius:13px;border:none;background:linear-gradient(135deg,#c0392b,#e74c3c,#ff6b35);color:#fff;font-family:'Spline Sans Mono',monospace;font-size:.92rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;letter-spacing:.05em;text-shadow:0 1px 3px #0005;}
+#rebirth-btn:disabled{opacity:.22;cursor:not-allowed}
+#rebirth-btn:not(:disabled):hover{opacity:.88}
+#rebirth-btn:not(:disabled):active{transform:scale(.97)}
+.rebirth-footer{color:rgba(255,255,255,.3);font-size:.72rem;margin-top:10px;text-align:center;line-height:1.5}
+
+#tab-prestige{position:relative}
+#tab-prestige::before{content:'';position:absolute;inset:0;background:url('https://res.cloudinary.com/dekgm2bas/image/upload/v1778118717/bgStars_vgzrk0.jpg') center/cover no-repeat;opacity:.3;z-index:0;pointer-events:none}
+#tab-prestige::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,5,20,.72) 0%,rgba(0,10,30,.55) 100%);z-index:0;pointer-events:none}
+.tree-header{padding:12px 16px 9px;flex-shrink:0;position:relative;z-index:1}
+.soggy-coins-display{color:#60d0ff;font-size:.92rem;font-weight:600;margin-bottom:3px}
+.soggy-coins-display span{color:#ffe14a}
+.tree-hint{color:rgba(150,210,255,.6);font-size:.7rem;line-height:1.4}
+#tree-viewport{flex:1;overflow:auto;position:relative;cursor:grab;z-index:1;scrollbar-width:none}
+#tree-viewport:active{cursor:grabbing}
+#tree-viewport::-webkit-scrollbar{display:none}
+#tree-canvas-wrap{position:relative;width:2600px;height:1800px}
+.pnode{position:absolute;width:90px;text-align:center;cursor:pointer;transform:translate(-50%,-50%);z-index:2}
+.pnode-circle{width:66px;height:66px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:1.55rem;border:2px solid rgba(80,160,255,.25);background:rgba(10,20,50,.8);transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.pnode.unlocked .pnode-circle{background:rgba(20,60,140,.7);border-color:#60d0ff;box-shadow:0 0 18px rgba(80,180,255,.4)}
+.pnode.owned .pnode-circle{background:rgba(30,100,200,.75);border-color:#a0e4ff;box-shadow:0 0 28px rgba(100,210,255,.55)}
+.pnode.locked .pnode-circle{opacity:.35;filter:grayscale(1)}
+.pnode-name{color:rgba(200,230,255,.75);font-size:.55rem;line-height:1.25;letter-spacing:.02em}
+.pnode.owned .pnode-name{color:#c0eaff}
+.pnode.locked .pnode-name{color:rgba(255,255,255,.25)}
+.pnode-cost{color:#60d0ff;font-size:.58rem;margin-top:2px;font-weight:600}
+.pnode.owned .pnode-cost{color:rgba(100,200,255,.45)}
+.pnode-img{width:36px;height:36px;object-fit:contain;pointer-events:none}
+#tree-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+#tooltip{position:fixed;background:rgba(5,10,30,.95);border:1px solid rgba(80,160,255,.3);border-radius:10px;padding:10px 14px;font-size:.72rem;color:#c0e8ff;max-width:220px;z-index:200;pointer-events:none;display:none;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,.6)}
+#tooltip strong{color:#fff;display:block;margin-bottom:3px;font-size:.76rem}
+#tooltip .tt-cost{color:#ffe14a;font-size:.67rem;margin-top:4px}
+#tooltip .tt-effect{color:#7df;font-size:.67rem}
+
+.skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:16px;overflow-y:auto;flex:1}
+.skin-card{border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid rgba(160,80,255,.15);transition:all .2s;position:relative;-webkit-tap-highlight-color:transparent}
+.skin-card:hover{border-color:rgba(200,120,255,.5);transform:scale(1.03)}
+.skin-card.active-skin{border-color:#d090ff;box-shadow:0 0 18px rgba(200,100,255,.4)}
+.skin-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.skin-card .skin-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:.66rem;padding:8px 8px 6px;letter-spacing:.03em}
+.skin-card.active-skin .skin-label{color:#e0b0ff}
+.skin-active-badge{position:absolute;top:7px;right:7px;background:#d090ff;color:#000;font-size:.54rem;font-weight:700;padding:3px 6px;border-radius:4px;letter-spacing:.04em}
+
+.stats-scroll{overflow-y:auto;flex:1;padding:14px 18px 28px;display:flex;flex-direction:column;gap:10px}
+.stats-scroll::-webkit-scrollbar{width:3px}
+.stats-scroll::-webkit-scrollbar-thumb{background:rgba(80,255,160,.2);border-radius:3px}
+.stat-group{background:rgba(255,255,255,.05);border:1px solid rgba(80,255,160,.1);border-radius:14px;padding:13px 16px;display:flex;flex-direction:column;gap:7px}
+.stat-group-title{color:#50ffb0;font-size:.72rem;font-weight:600;letter-spacing:.08em;margin-bottom:2px;text-transform:uppercase}
+.stat-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stat-label{color:rgba(255,255,255,.45);font-size:.7rem}
+.stat-value{color:#fff;font-size:.78rem;font-weight:600;text-align:right}
+.stat-gold{color:#ffe14a}
+
+/* Save/Wipe buttons */
+.save-btn-row{display:flex;gap:10px;padding:0 2px;}
+.save-action-btn{flex:1;padding:12px;border-radius:11px;border:none;font-family:'Spline Sans Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;letter-spacing:.04em;transition:all .15s;text-shadow:0 1px 3px #0004;}
+.save-action-btn:active{transform:scale(.96)}
+.btn-save{background:linear-gradient(135deg,#1a6b20,#2ea832,#50d050);color:#fff;}
+.btn-save:hover{opacity:.88}
+.btn-wipe{background:linear-gradient(135deg,#6b1a1a,#a82e2e,#d05050);color:#fff;}
+.btn-wipe:hover{opacity:.88}
+
+/* Creator credit */
+.creator-credit{
+  margin-top:6px;padding:13px 16px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  text-align:center;
+}
+.creator-text{
+  font-size:.75rem;font-weight:600;letter-spacing:.1em;
+  background:linear-gradient(135deg,#f9a06a 0%,#f78fa0 22%,#c89fd4 45%,#9bbde8 68%,#7ed8d4 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-transform:uppercase;
+}
+.creator-sub{font-size:.58rem;color:rgba(255,255,255,.2);margin-top:3px;}
+
+/* ── SETTINGS TAB ── */
+.settings-scroll{overflow-y:auto;flex:1;padding:14px 18px 28px;display:flex;flex-direction:column;gap:12px}
+.settings-group{background:rgba(255,255,255,.05);border:1px solid rgba(200,200,200,.1);border-radius:14px;padding:13px 16px;display:flex;flex-direction:column;gap:10px}
+.settings-group-title{color:#eee;font-size:.72rem;font-weight:600;letter-spacing:.08em;margin-bottom:2px;text-transform:uppercase}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.setting-label{color:rgba(255,255,255,.55);font-size:.72rem}
+.setting-value{color:#fff;font-size:.75rem;font-weight:600;text-align:right;min-width:40px}
+.range-wrap{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end}
+input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#ffd84a;cursor:pointer;border:2px solid rgba(0,0,0,.3)}
+.toggle-btn{padding:5px 14px;border-radius:7px;border:none;font-family:'Spline Sans Mono',monospace;font-size:.68rem;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.04em}
+.toggle-on{background:rgba(80,200,100,.3);border:1.5px solid rgba(80,200,100,.6);color:#7fff90}
+.toggle-off{background:rgba(200,80,80,.2);border:1.5px solid rgba(200,80,80,.4);color:#ff9090}
+
+/* ══════════════════════════════════════════════════════
+   🌱 MEATBALLS SOGGY GARDEN — PANEL
+══════════════════════════════════════════════════════ */
+#garden-panel{
+  position:fixed;inset:0;z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+#garden-panel.open{opacity:1;pointer-events:all;}
+#garden-inner{
+  position:relative;width:min(720px,97vw);max-height:92dvh;
+  background:linear-gradient(160deg,#0a1a0a 0%,#051008 50%,#081509 100%);
+  border-radius:22px;border:1px solid rgba(80,200,100,.22);
+  box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 0 1px rgba(80,200,100,.08),inset 0 1px 0 rgba(80,200,120,.1);
+  overflow:hidden;display:flex;flex-direction:column;
+  transform:scale(.94) translateY(14px);transition:transform .3s cubic-bezier(.32,0,.1,1);
+}
+#garden-panel.open #garden-inner{transform:scale(1) translateY(0)}
+#garden-inner::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 30%, rgba(40,160,80,.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(20,100,200,.1) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 10%, rgba(200,160,40,.06) 0%, transparent 40%);
+  pointer-events:none;z-index:0;
+}
+.garden-header{padding:16px 20px 13px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(80,200,100,.12);flex-shrink:0;position:relative;z-index:1;}
+.garden-header-title{flex:1;}
+.garden-header-title h2{color:#7fff90;font-size:1rem;font-weight:600;letter-spacing:.06em;text-shadow:0 0 18px rgba(80,220,100,.5);}
+.garden-header-title p{color:rgba(120,220,140,.45);font-size:.68rem;margin-top:2px;}
+#close-garden{background:none;border:none;color:rgba(255,255,255,.35);font-size:1.5rem;cursor:pointer;padding:0;line-height:1;flex-shrink:0;}
+#close-garden:hover{color:#fff}
+
+.seed-shop-strip{flex-shrink:0;background:rgba(0,0,0,.25);border-bottom:1px solid rgba(80,200,100,.1);padding:12px 16px;position:relative;z-index:1;}
+.seed-shop-label{color:rgba(120,220,140,.6);font-size:.67rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:9px;}
+.seed-packs-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.seed-packs-row::-webkit-scrollbar{display:none}
+
+:root{
+  --col-common:  #7fff90;
+  --col-uncommon:#60d0ff;
+  --col-rare:    #c080ff;
+  --col-epic:    #ff9040;
+  --col-legendary:#ffe14a;
+}
+
+.seed-pack{
+  flex-shrink:0;width:82px;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);
+  padding:10px 7px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  cursor:pointer;transition:all .18s;text-align:center;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+.seed-pack::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%, rgba(255,255,255,.06) 0%, transparent 70%);}
+.seed-pack:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.seed-pack:active{transform:scale(.95)}
+.seed-pack.locked{opacity:.3;cursor:not-allowed;}
+.seed-pack.locked:hover{transform:none;box-shadow:none}
+.seed-pack[data-rarity="common"]{border-color:rgba(127,255,144,.35);}
+.seed-pack[data-rarity="common"]:hover{border-color:var(--col-common);}
+.seed-pack[data-rarity="uncommon"]{border-color:rgba(96,208,255,.35);}
+.seed-pack[data-rarity="uncommon"]:hover{border-color:var(--col-uncommon);}
+.seed-pack[data-rarity="rare"]{border-color:rgba(192,128,255,.35);}
+.seed-pack[data-rarity="rare"]:hover{border-color:var(--col-rare);}
+.seed-pack[data-rarity="epic"]{border-color:rgba(255,144,64,.35);}
+.seed-pack[data-rarity="epic"]:hover{border-color:var(--col-epic);}
+.seed-pack[data-rarity="legendary"]{border-color:rgba(255,225,74,.35);animation:legendaryPulse 2.5s ease-in-out infinite}
+.seed-pack[data-rarity="legendary"]:hover{border-color:var(--col-legendary);}
+@keyframes legendaryPulse{0%,100%{box-shadow:0 0 14px rgba(255,225,74,.08)}50%{box-shadow:0 0 28px rgba(255,225,74,.25),0 0 0 2px rgba(255,225,74,.1)}}
+.seed-pack-icon{width:42px;height:42px;object-fit:contain;border-radius:8px;flex-shrink:0}
+.seed-pack-icon-emoji{font-size:1.7rem;line-height:1}
+.seed-pack-name{font-size:.6rem;font-weight:600;letter-spacing:.03em;line-height:1.2}
+.seed-pack-cost{font-size:.63rem;font-weight:600}
+.seed-pack-lock{font-size:.55rem;color:rgba(255,255,255,.35);margin-top:1px}
+.seed-pack-scale{font-size:.52rem;color:rgba(255,200,60,.5);margin-top:1px}
+
+.garden-plots-area{flex:1;overflow-y:auto;padding:14px 16px 20px;position:relative;z-index:1;}
+.garden-plots-area::-webkit-scrollbar{width:3px}
+.garden-plots-area::-webkit-scrollbar-thumb{background:rgba(80,200,100,.2);border-radius:3px}
+.garden-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;}
+
+.plant-pot{
+  border-radius:14px;border:1.5px solid rgba(80,200,100,.15);background:rgba(10,30,12,.6);
+  padding:12px 10px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;transition:all .18s;text-align:center;position:relative;overflow:hidden;min-height:148px;-webkit-tap-highlight-color:transparent;
+}
+.plant-pot:hover{border-color:rgba(80,200,100,.4);background:rgba(10,40,14,.7);transform:translateY(-2px)}
+.plant-pot:active{transform:scale(.96)}
+.plant-pot.empty{cursor:default}
+.plant-pot.empty:hover{transform:none;border-color:rgba(80,200,100,.15);background:rgba(10,30,12,.6)}
+.plant-pot.ready{border-color:rgba(80,220,100,.6)!important;box-shadow:0 0 18px rgba(80,220,100,.25);animation:readyGlow 1.8s ease-in-out infinite;}
+@keyframes readyGlow{0%,100%{box-shadow:0 0 14px rgba(80,220,100,.2)}50%{box-shadow:0 0 28px rgba(80,220,100,.5),0 0 0 2px rgba(80,220,100,.1)}}
+.plant-pot[data-rarity="uncommon"].ready{border-color:rgba(96,208,255,.7)!important;animation:readyGlowBlue 1.8s ease-in-out infinite}
+@keyframes readyGlowBlue{0%,100%{box-shadow:0 0 14px rgba(96,208,255,.2)}50%{box-shadow:0 0 28px rgba(96,208,255,.5)}}
+.plant-pot[data-rarity="rare"].ready{border-color:rgba(192,128,255,.7)!important;animation:readyGlowPurp 1.8s ease-in-out infinite}
+@keyframes readyGlowPurp{0%,100%{box-shadow:0 0 14px rgba(192,128,255,.2)}50%{box-shadow:0 0 28px rgba(192,128,255,.5)}}
+.plant-pot[data-rarity="epic"].ready{border-color:rgba(255,144,64,.7)!important;animation:readyGlowOrange 1.8s ease-in-out infinite}
+@keyframes readyGlowOrange{0%,100%{box-shadow:0 0 14px rgba(255,144,64,.2)}50%{box-shadow:0 0 28px rgba(255,144,64,.5)}}
+.plant-pot[data-rarity="legendary"].ready{border-color:rgba(255,225,74,.8)!important;animation:readyGlowGold 1.8s ease-in-out infinite}
+@keyframes readyGlowGold{0%,100%{box-shadow:0 0 16px rgba(255,225,74,.25)}50%{box-shadow:0 0 36px rgba(255,225,74,.6)}}
+
+.pot-img-wrap{width:56px;height:56px;border-radius:10px;overflow:hidden;flex-shrink:0;position:relative}
+.pot-img-wrap img{width:100%;height:100%;object-fit:cover}
+.pot-plant-img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;transition:opacity .4s}
+.pot-plant-img.visible{opacity:1}
+.pot-rarity-dot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 6px currentColor;}
+.pot-name{font-size:.62rem;font-weight:600;color:rgba(255,255,255,.8);line-height:1.2}
+.pot-rarity-badge{font-size:.52rem;font-weight:600;letter-spacing:.04em;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.07)}
+.pot-progress-wrap{width:100%;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;height:6px}
+.pot-progress-bar{height:100%;border-radius:6px;transition:width .5s ease;background:var(--col-common)}
+.pot-timer{font-size:.58rem;color:rgba(255,255,255,.4)}
+.pot-harvest-btn{font-size:.6rem;font-weight:600;padding:5px 12px;border-radius:7px;border:none;cursor:pointer;font-family:'Spline Sans Mono',monospace;letter-spacing:.04em;transition:all .15s;}
+.pot-harvest-btn:hover{transform:scale(1.06)}
+.pot-harvest-btn:active{transform:scale(.95)}
+.empty-plot-plus{font-size:1.6rem;color:rgba(80,200,100,.3);margin-top:10px;margin-bottom:2px}
+.empty-plot-label{font-size:.6rem;color:rgba(80,200,100,.35);letter-spacing:.04em}
+.pot-times-planted{font-size:.52rem;color:rgba(255,200,60,.45);margin-top:-4px;}
+
+#harvest-popup{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s;}
+#harvest-popup.show{opacity:1;pointer-events:all}
+#harvest-popup-inner{background:linear-gradient(160deg,#0e1e10,#08140a);border-radius:20px;border:1px solid rgba(80,200,100,.25);padding:28px 30px;max-width:340px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7);transform:scale(.88);transition:transform .25s cubic-bezier(.32,0,.1,1);position:relative;overflow:hidden;}
+#harvest-popup.show #harvest-popup-inner{transform:scale(1)}
+#harvest-popup-inner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%, rgba(80,220,100,.12) 0%,transparent 60%);pointer-events:none;}
+.hp-emoji{font-size:2.8rem;margin-bottom:8px;filter:drop-shadow(0 0 12px rgba(80,220,100,.5))}
+.hp-title{color:#7fff90;font-size:1rem;font-weight:600;margin-bottom:5px;letter-spacing:.04em}
+.hp-sub{color:rgba(200,255,210,.5);font-size:.72rem;margin-bottom:16px;line-height:1.5}
+.hp-rewards{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.hp-reward-row{background:rgba(255,255,255,.06);border-radius:9px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;}
+.hp-reward-label{color:rgba(255,255,255,.5);font-size:.7rem}
+.hp-reward-val{font-size:.82rem;font-weight:600}
+.hp-confirm{width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(135deg,#1a6b20,#2ea832,#50d050);color:#fff;font-family:'Spline Sans Mono',monospace;font-size:.88rem;font-weight:600;cursor:pointer;letter-spacing:.05em;transition:opacity .15s,transform .1s;text-shadow:0 1px 3px #0006;}
+.hp-confirm:hover{opacity:.88}
+.hp-confirm:active{transform:scale(.97)}
+.hp-early-warn{font-size:.65rem;color:rgba(255,180,80,.6);margin-bottom:14px;line-height:1.5;padding:7px 10px;background:rgba(255,140,0,.07);border-radius:8px;border:1px solid rgba(255,140,0,.12)}
+
+.rarity-common{color:var(--col-common)}
+.rarity-uncommon{color:var(--col-uncommon)}
+.rarity-rare{color:var(--col-rare)}
+.rarity-epic{color:var(--col-epic)}
+.rarity-legendary{color:var(--col-legendary)}
+
+/* Space bar hint */
+#spacebar-hint{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.2);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.15);border-radius:8px;
+  padding:5px 14px;color:rgba(255,255,255,.35);font-size:.62rem;
+  pointer-events:none;z-index:5;letter-spacing:.05em;
+  transition:opacity .5s;
+}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<canvas id="rain-canvas"></canvas>
+<canvas id="gold-canvas"></canvas>
+<canvas id="burst-canvas"></canvas>
+<div id="tooltip"></div>
+
+<div class="center">
+  <div id="counter">
+    💧 <span id="cnt-num">0</span> soggy cat empires
+    <span class="sub" id="cnt-sub"></span>
+  </div>
+  <img id="cat" src="https://res.cloudinary.com/dekgm2bas/image/upload/v1778116676/rubber_ducky_d6dlci.jpg" alt="soggy cat"/>
+  <div id="passive">loading the empire...</div>
+</div>
+
+<div id="spacebar-hint">[ SPACE ] to click</div>
+
+<button id="shop-btn" onclick="toggleShop()">🏰</button>
+
+<button id="garden-btn" onclick="openGarden()" title="Meatballs Soggy Garden">
+  <img class="garden-btn-img" src="https://res.cloudinary.com/dekgm2bas/image/upload/v1778120098/Zen_Garden_sx7rso.webp" alt="garden"/>
+</button>
+<div class="garden-notify" id="garden-notify">!</div>
+<div class="garden-ready-toast" id="garden-toast">🌱 Plants ready!</div>
+
+<!-- ══ SHOP PANEL ══ -->
+<div id="shop">
+  <div class="shop-header">
+    <h2>🏰 Soggy Empire</h2>
+    <span id="coins-display">💧 0</span>
+    <button id="close-shop" onclick="toggleShop()">✕</button>
+  </div>
+  <div class="shop-tabs">
+    <button class="tab-btn active"       onclick="switchTab('upgrades')">🛁 Empire</button>
+    <button class="tab-btn"              onclick="switchTab('rebirth')">🌊 Rebirth</button>
+    <button class="tab-btn prestige-tab" onclick="switchTab('prestige')">🪙 Coins</button>
+    <button class="tab-btn skin-tab"     onclick="switchTab('skins')">🐱 Skins</button>
+    <button class="tab-btn stats-tab"    onclick="switchTab('stats')">📊 Stats</button>
+    <button class="tab-btn settings-tab" onclick="switchTab('settings')">⚙️</button>
+  </div>
+  <div class="tab-content active" id="tab-upgrades">
+    <div class="buy-qty-bar">
+      <button class="qty-btn active" onclick="setBuyQty(1)" id="qty-btn-1">×1</button>
+      <button class="qty-btn" onclick="setBuyQty(10)" id="qty-btn-10">×10</button>
+      <button class="qty-btn" onclick="setBuyQty(100)" id="qty-btn-100">×100</button>
+      <button class="qty-btn" onclick="setBuyQty('max')" id="qty-btn-max">MAX</button>
+    </div>
+    <div class="shop-items" id="shop-items"></div>
+  </div>
+  <div class="tab-content" id="tab-rebirth">
+    <div class="rebirth-info">
+      <p>The soggy empire has grown too large. <strong style="color:#ff9f43">Flood the world</strong> and start again — stronger than before. Rebirths earn <strong style="color:#ffe14a">🪙 SoggyCoins</strong>, the ancient currency of wet cats.</p>
+      <div class="rebirth-stat" id="rebirth-cost-display">Required: 500M soggy cat empires</div>
+      <div class="rebirth-stat" id="rebirth-earn-display" style="color:#ffe14a;font-size:.78rem;margin-bottom:10px"></div>
+      <button id="rebirth-btn" disabled onclick="doRebirth()">🌊 FLOOD THE EMPIRE</button>
+      <div class="rebirth-footer" id="rebirth-count-display">Times flooded: 0 &nbsp;|&nbsp; 🪙 0 SoggyCoins</div>
+    </div>
+    <div class="shop-items" style="padding-top:8px">
+      <div style="color:rgba(255,200,80,.4);font-size:.74rem;line-height:1.85;padding:4px 2px">
+        💡 <strong style="color:rgba(255,200,80,.75)">How rebirths work:</strong><br>
+        • All empires and upgrades reset<br>
+        • You keep your SoggyCoins &amp; prestige upgrades<br>
+        • Each flood earns more SoggyCoins<br>
+        • Required empires increases ×2.5 each time<br>
+        • Prestige bonuses persist through all floods
+      </div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-prestige" style="flex-direction:column">
+    <div class="tree-header">
+      <div class="soggy-coins-display">🪙 <span id="soggycoins-count">0</span> SoggyCoins available</div>
+      <div class="tree-hint">Drag to explore · Tap a node to buy · Unlocks survive all rebirths</div>
+    </div>
+    <div id="tree-viewport">
+      <div id="tree-canvas-wrap"><svg id="tree-svg"></svg></div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-skins" style="flex-direction:column">
+    <div style="padding:13px 18px 9px;border-bottom:1px solid rgba(160,80,255,.12);flex-shrink:0">
+      <div style="color:#d090ff;font-size:.9rem;font-weight:600;margin-bottom:3px">🐱 Cat Skins</div>
+      <div style="color:rgba(200,150,255,.5);font-size:.7rem">Choose your soggy companion. Tap to equip.</div>
+    </div>
+    <div class="skin-grid" id="skin-grid"></div>
+  </div>
+  <div class="tab-content" id="tab-stats" style="flex-direction:column">
+    <div style="padding:13px 18px 9px;border-bottom:1px solid rgba(80,255,160,.1);flex-shrink:0">
+      <div style="color:#50ffb0;font-size:.9rem;font-weight:600;margin-bottom:2px">📊 Empire Statistics</div>
+      <div style="color:rgba(150,255,200,.4);font-size:.67rem">All time records for your soggy empire</div>
+    </div>
+    <div class="stats-scroll" id="stats-content"></div>
+  </div>
+  <div class="tab-content" id="tab-settings" style="flex-direction:column">
+    <div style="padding:13px 18px 9px;border-bottom:1px solid rgba(200,200,200,.1);flex-shrink:0">
+      <div style="color:#eee;font-size:.9rem;font-weight:600;margin-bottom:2px">⚙️ Settings</div>
+      <div style="color:rgba(200,200,200,.4);font-size:.67rem">Performance, audio &amp; save controls</div>
+    </div>
+    <div class="settings-scroll" id="settings-content"></div>
+  </div>
+</div>
+
+<!-- ══ GARDEN PANEL ══ -->
+<div id="garden-panel">
+  <div id="garden-inner">
+    <div class="garden-header">
+      <div class="garden-header-title">
+        <h2>🌱 Meatballs Soggy Garden</h2>
+        <p>Plant seeds · let them grow · harvest empires</p>
+      </div>
+      <button id="close-garden" onclick="closeGarden()">✕</button>
+    </div>
+    <div class="seed-shop-strip">
+      <div class="seed-shop-label">🌾 Seed Packets</div>
+      <div class="seed-packs-row" id="seed-packs-row"></div>
+    </div>
+    <div class="garden-plots-area">
+      <div class="garden-grid" id="garden-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HARVEST POPUP ══ -->
+<div id="harvest-popup">
+  <div id="harvest-popup-inner">
+    <div class="hp-emoji" id="hp-emoji">🌱</div>
+    <div class="hp-title" id="hp-title">Harvest Ready!</div>
+    <div class="hp-sub" id="hp-sub">Your soggy garden has produced fruit.</div>
+    <div class="hp-early-warn" id="hp-early-warn" style="display:none"></div>
+    <div class="hp-rewards" id="hp-rewards"></div>
+    <button class="hp-confirm" onclick="confirmHarvest()">✨ Collect Harvest</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// PERFORMANCE SETTINGS
+// ══════════════════════════════════════════════════════
+let perfSettings = {
+  fpsLimit: 60,
+  fallingCatsEnabled: true,
+  particlesEnabled: true,
+  volume: 0.6,
+  audioEnabled: true,
+};
+
+// ══════════════════════════════════════════════════════
+// IMAGES
+// ══════════════════════════════════════════════════════
+const UPGRADE_IMG = 'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116762/plastic_cup_e9iifm.png';
+const PAW_IMG     = 'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116723/plastic_cup_1_q27ikg.png';
+const POT_EMPTY_IMG = 'https://res.cloudinary.com/dekgm2bas/image/upload/v1778120091/Flowerpotpvz2_rqkqim.webp';
+const PLANT_IMAGES = {
+  common:    'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116723/plastic_cup_1_q27ikg.png',
+  uncommon:  'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116762/plastic_cup_e9iifm.png',
+  rare:      'https://res.cloudinary.com/dekgm2bas/image/upload/v1778124119/159729527_yvu3nt.png',
+  epic:      'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116723/plastic_cup_1_q27ikg.png',
+  legendary: 'https://res.cloudinary.com/dekgm2bas/image/upload/v1778123980/mad_drbxdx.png',
+};
+const PACK_IMAGES = {
+  common:    'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116723/plastic_cup_1_q27ikg.png',
+  uncommon:  'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116762/plastic_cup_e9iifm.png',
+  rare:      'https://res.cloudinary.com/dekgm2bas/image/upload/v1778124119/159729527_yvu3nt.png',
+  epic:      'https://res.cloudinary.com/dekgm2bas/image/upload/v1778123980/mad_drbxdx.png',
+  legendary: 'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116118/guweh_jonymf.jpg',
+};
+
+// ══════════════════════════════════════════════════════
+// SKINS
+// ══════════════════════════════════════════════════════
+const skinList = [
+  { id:'default', url:'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116676/rubber_ducky_d6dlci.jpg', label:'Original Soggy' },
+  { id:'skin1',   url:'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116129/guweh_w3vwf4.jpg',       label:'Dry Lord' },
+  { id:'skin2',   url:'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116576/gamer_tueyrr.jpg',       label:'Dripping Royale' },
+  { id:'skin3',   url:'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116638/mad_dpvq09.jpg',         label:'Bath Sovereign' },
+  { id:'skin4',   url:'https://res.cloudinary.com/dekgm2bas/image/upload/v1778116234/soggy_iqufd7.jpg',       label:'Drenched Lord' },
+];
+let activeSkin = 'default';
+function applySkin(id){
+  activeSkin=id;const skin=skinList.find(s=>s.id===id);if(!skin)return;
+  document.getElementById('cat').src=skin.url;
+  document.getElementById('bg').style.backgroundImage=`url('${skin.url}')`;
+  catImg.src=skin.url;renderSkins();
+}
+function renderSkins(){
+  document.getElementById('skin-grid').innerHTML=skinList.map(s=>`
+    <div class="skin-card ${activeSkin===s.id?'active-skin':''}" onclick="applySkin('${s.id}')">
+      <img src="${s.url}" alt="${s.label}" loading="lazy"/>
+      <div class="skin-label">${s.label}</div>
+      ${activeSkin===s.id?'<div class="skin-active-badge">EQUIPPED</div>':''}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// CORE STATE
+// ══════════════════════════════════════════════════════
+let pets=0, perClick=1, perSec=0;
+let rebirths=0, soggyCoins=0;
+let rebirthThreshold=5e8;
+let pClickMult=1, pSecMult=1, pStartBonus=0, pDoubleSoggyCoins=false, pClickSecLink=false;
+// New prestige bonuses
+let pGoldenFreqMult=1, pAutoHarvestBonus=false, pRebirthCoinMult=1, pPassiveClickBonus=0, pGardenSlotBonus=0;
+let buyQty = 1;
+
+const stats={totalClicks:0,totalEmpires:0,goldenClicks:0,goldenEarned:0,totalUpgradesBought:0,startTime:Date.now(),peakPerSec:0,peakPerClick:0,gardenHarvests:0,gardenEmpires:0,gardenCoins:0};
+
+// ══════════════════════════════════════════════════════
+// BUY QUANTITY
+// ══════════════════════════════════════════════════════
+function setBuyQty(qty){
+  buyQty = qty;
+  ['1','10','100','max'].forEach(v=>{
+    const btn = document.getElementById('qty-btn-'+v);
+    if(btn) btn.classList.toggle('active', String(qty)===v);
+  });
+  renderShop();
+}
+
+function calcBuyN(u, n){
+  const base = u.base * Math.pow(u.mult, owned[u.id]);
+  if(n === 1) return {count: 1, totalCost: Math.floor(base)};
+  const totalCost = Math.floor(base * (Math.pow(u.mult, n) - 1) / (u.mult - 1));
+  return {count: n, totalCost};
+}
+
+function calcBuyMax(u){
+  let count = 0, totalCost = 0, nextCost = u.base * Math.pow(u.mult, owned[u.id]);
+  while(totalCost + nextCost <= pets){
+    totalCost += Math.floor(nextCost);
+    count++;
+    nextCost = u.base * Math.pow(u.mult, owned[u.id] + count);
+    if(count > 50000) break;
+  }
+  return {count, totalCost};
+}
+
+// ══════════════════════════════════════════════════════
+// UPGRADES
+// ══════════════════════════════════════════════════════
+const upgrades=[
+  {id:'towel',    name:'Royal Towel',        desc:"The empire's first decree: dry the cat.",         base:10,    mult:1.55, pc:1,   ps:0},
+  {id:'treats',   name:'Imperial Treats',    desc:'Feed the soggy lord. Production doubles.',         base:60,    mult:1.65, pc:3,   ps:0},
+  {id:'duck',     name:'Rubber Duck Army',   desc:'A fleet of ducks patrols the tub.',               base:180,   mult:1.75, pc:0,   ps:1},
+  {id:'shampoo',  name:'Sacred Shampoo',     desc:'Blessed by the Soggy Elders.',                    base:500,   mult:1.85, pc:0,   ps:3},
+  {id:'bathtub',  name:'Golden Bathtub',     desc:'The throne of the Soggy Empire.',                 base:1500,  mult:2.0,  pc:8,   ps:5},
+  {id:'butler',   name:'Soggy Butler',       desc:'Personally appointed to pat the cat 24/7.',       base:5000,  mult:2.2,  pc:0,   ps:15},
+  {id:'castle',   name:'Wet Cat Castle',     desc:'An entire castle dedicated to soggy operations.', base:18000, mult:2.4,  pc:20,  ps:40},
+  {id:'spa',      name:'Imperial Spa',       desc:'The finest bath house in the soggy realm.',       base:65000, mult:2.7,  pc:60,  ps:100},
+  {id:'navy',     name:'Soggy Navy',         desc:'A fleet of bathtub ships conquers dry lands.',    base:250000,mult:3.0,  pc:0,   ps:280},
+  {id:'wizard',   name:'Tub Wizard',         desc:'Ancient magic converts mana into soggy empires.', base:1e6,   mult:3.3,  pc:200, ps:700},
+  {id:'clone',    name:'Cat Cloning Lab',    desc:'One soggy cat was never enough.',                 base:4e6,   mult:3.7,  pc:0,   ps:2500},
+  {id:'satellite',name:'Soggy Satellite',    desc:'Broadcasts wetness from orbit.',                  base:20e6,  mult:4.1,  pc:700, ps:7000},
+  {id:'god',      name:'Soggy God',          desc:'Ascended. All oceans now belong to the empire.',  base:100e6, mult:4.6,  pc:2500,ps:22000},
+  {id:'cosmos',   name:'Cosmic Bathtub',     desc:'The universe is just a very big bathtub.',        base:800e6, mult:5.0,  pc:0,   ps:100000},
+];
+const owned={}; upgrades.forEach(u=>owned[u.id]=0);
+
+// ══════════════════════════════════════════════════════
+// PRESTIGE TREE — EXPANDED WITH NEW NODES
+// ══════════════════════════════════════════════════════
+const ptree=[
+  // ROOT
+  {id:'root', icon:'💧', name:'Soggy Awakening',     cost:1,  x:900,  y:120,  req:[],                    effect:'×1.2 to all production.',            desc:'The empire stirs from slumber.'},
+
+  // CLICK BRANCH (left)
+  {id:'cl1',  icon:'PAW',name:'Damp Paws',            cost:2,  x:260,  y:300,  req:['root'],              effect:'×1.5 empires per click.',            desc:'Your petting technique improves.'},
+  {id:'cl2',  icon:'💥', name:'Soaking Strike',       cost:4,  x:260,  y:480,  req:['cl1'],               effect:'×2 empires per click.',              desc:'A precise strike to the fluffiest part.'},
+  {id:'cl3',  icon:'🔥', name:'Raging Current',       cost:8,  x:260,  y:660,  req:['cl2'],               effect:'×3 empires per click.',              desc:'A torrent of water through every click.'},
+  {id:'cl4',  icon:'⚡', name:'Lightning Soak',       cost:18, x:260,  y:840,  req:['cl3'],               effect:'×5 empires per click.',              desc:'Electrocharged bath water.'},
+  {id:'cl5',  icon:'👑', name:"Emperor's Touch",      cost:35, x:260,  y:1020, req:['cl4'],               effect:'×10 empires per click.',             desc:'The sovereign hand of the Soggy Emperor.'},
+  // NEW: Extended click branch
+  {id:'cl6',  icon:'🌊', name:'Tidal Slap',           cost:55, x:260,  y:1200, req:['cl5'],               effect:'Every click also gives +2% passive/sec for 3s.', desc:'The force of the ocean in a single paw.',specialFx:'clickTide'},
+  {id:'cl7',  icon:'🐙', name:'Octopaw Strike',       cost:90, x:260,  y:1380, req:['cl6'],               effect:'×15 empires per click.',             desc:'Eight soggy paws hit simultaneously.'},
+
+  // PASSIVE BRANCH (right)
+  {id:'ps1',  icon:'⏱', name:'Tub Trickle',           cost:2,  x:1540, y:300,  req:['root'],              effect:'×1.5 empires per second.',           desc:'A gentle drip from the tap.'},
+  {id:'ps2',  icon:'🌊', name:'Rising Tide',           cost:4,  x:1540, y:480,  req:['ps1'],               effect:'×2 empires per second.',             desc:'The tide is coming in.'},
+  {id:'ps3',  icon:'🌀', name:'The Great Flood',       cost:8,  x:1540, y:660,  req:['ps2'],               effect:'×3 empires per second.',             desc:'Biblical levels of wetness.'},
+  {id:'ps4',  icon:'🐋', name:'Ocean Sovereign',       cost:18, x:1540, y:840,  req:['ps3'],               effect:'×5 empires per second.',             desc:'The ocean pledges loyalty.'},
+  {id:'ps5',  icon:'🌙', name:'Lunar Tide',            cost:35, x:1540, y:1020, req:['ps4'],               effect:'×10 empires per second.',            desc:'The moon pulls the seas.'},
+  // NEW: Extended passive branch
+  {id:'ps6',  icon:'🌌', name:'Cosmic Current',        cost:55, x:1540, y:1200, req:['ps5'],               effect:'×15 empires per second.',            desc:'Dark energy fuels the soggy machine.'},
+  {id:'ps7',  icon:'♾️', name:'Infinite Drip',         cost:90, x:1540, y:1380, req:['ps6'],               effect:'×25 empires per second.',            desc:'The tap was always on. Always will be.'},
+
+  // MIDDLE BRANCH
+  {id:'mid1', icon:'🏰', name:'Wet Foundations',       cost:3,  x:900,  y:300,  req:['root'],              effect:'Start each rebirth with +100/sec.',  desc:'The empire is rebuilt faster after each flood.'},
+  {id:'mid2', icon:'🧙', name:'Soggy Alchemist',       cost:6,  x:900,  y:480,  req:['mid1'],              effect:'×1.5 to both click AND passive.',    desc:'Everything converts into soggy empires.'},
+  {id:'mid3', icon:'💎', name:'SoggyCoin Hoard',       cost:10, x:900,  y:660,  req:['mid2'],              effect:'Double SoggyCoins per rebirth.',     desc:'Every flood now yields twice the coins.'},
+  {id:'mid4', icon:'⚗️', name:'Wet Synergy',           cost:20, x:900,  y:840,  req:['mid3'],              effect:'Click power boosts passive income.',  desc:'Petting speed warms the bathwater.'},
+  // NEW: Extended middle branch
+  {id:'mid5', icon:'🔱', name:'Soggy Trinity',         cost:30, x:900,  y:1020, req:['mid4'],              effect:'Start each rebirth with +1000/sec.', desc:'The three pillars of wetness forever endure.'},
+  {id:'mid6', icon:'🪙', name:'Ancient Treasury',      cost:45, x:900,  y:1200, req:['mid5'],              effect:'×3 SoggyCoins per rebirth.',         desc:'The vaults overflow with soggy gold.'},
+
+  // NEW: GOLDEN CAT BRANCH (far left, below cl branch)
+  {id:'gld1', icon:'✨', name:'Golden Fur',             cost:5,  x:520,  y:120,  req:['root'],              effect:'Golden cats spawn 25% more often.',  desc:'Rare cats seek out shiny things.', specialFx:'goldenFreq'},
+  {id:'gld2', icon:'🌟', name:'Shimmering Presence',   cost:12, x:520,  y:300,  req:['gld1'],              effect:'Golden cats are worth 50% more.',    desc:'The shimmer grows stronger.', specialFx:'goldenVal'},
+  {id:'gld3', icon:'💫', name:'Cascade of Gold',       cost:25, x:520,  y:480,  req:['gld2'],              effect:'Golden cats spawn 50% more often.',  desc:'Gold rains from the sky.', specialFx:'goldenFreq2'},
+  {id:'gld4', icon:'🏅', name:'Golden Empire',         cost:50, x:520,  y:660,  req:['gld3','mid2'],       effect:'Golden cats worth 3× their normal reward.', desc:'The empire glitters.', specialFx:'goldenMega'},
+
+  // NEW: REBIRTH POWER BRANCH (far right, extra)
+  {id:'rb1',  icon:'🌊', name:'Tidal Memory',          cost:4,  x:2100, y:300,  req:['root'],              effect:'+1 bonus SoggyCoin per rebirth.',    desc:'The flood remembers its depths.', specialFx:'rebirthBonus1'},
+  {id:'rb2',  icon:'🔄', name:'Echo of the Flood',     cost:10, x:2100, y:480,  req:['rb1'],               effect:'Rebirth threshold −10% (easier).', desc:'Past floods lower the walls.', specialFx:'rebirthEase1'},
+  {id:'rb3',  icon:'🌀', name:'Flood Mastery',         cost:22, x:2100, y:660,  req:['rb2'],               effect:'×1.5 SoggyCoins per rebirth.',       desc:'You have mastered the art of the flood.', specialFx:'rebirthCoinMult'},
+  {id:'rb4',  icon:'🏆', name:'Deluge Champion',       cost:40, x:2100, y:840,  req:['rb3','mid3'],        effect:'Rebirth threshold −20% (much easier).', desc:'Every flood is trivial now.', specialFx:'rebirthEase2'},
+  {id:'rb5',  icon:'⚡', name:'Lightning Rebirth',     cost:70, x:2100, y:1020, req:['rb4'],               effect:'×2 SoggyCoins per rebirth.',         desc:'The flood happens in a heartbeat.', specialFx:'rebirthCoinMult2'},
+
+  // OMEGA
+  {id:'omega',icon:'🌌', name:'Soggy Omnipotence',     cost:60, x:900,  y:1450, req:['cl5','ps5','mid4'],  effect:'×10 to ALL production.',             desc:'You have transcended dryness.'},
+
+  // GARDEN BRANCH
+  {id:'g9',  icon:'🏺', name:'Extra Plot',             cost:5,  x:1800, y:120,  req:[],                    effect:'Unlock a 4th garden plot.',          desc:'More soil for more soggy plants.', gardenPlot:true},
+  {id:'g10', icon:'🌻', name:'Grand Plot',             cost:12, x:1800, y:300,  req:['g9'],                effect:'Unlock 5th and 6th garden plots.',   desc:'The garden expands beyond all reason.', gardenPlots:2},
+  {id:'g1',  icon:'🌱', name:'Green Thumb',            cost:3,  x:1280, y:120,  req:[],                    effect:'Unlock Uncommon seed packs.',        desc:'The soggy emperor discovers wet soil.', gardenUnlock:'uncommon'},
+  {id:'g2',  icon:'🌿', name:'Soggy Botanist',         cost:7,  x:1280, y:300,  req:['g1'],                effect:'Uncommon seeds grow 25% faster.',    desc:'Ancient soggy plant knowledge flows.', gardenBoost:{rarity:'uncommon',speedMult:1.25}},
+  {id:'g3',  icon:'🪴', name:'Rare Seedling',          cost:12, x:1280, y:480,  req:['g1','root'],         effect:'Unlock Rare seed packs.',            desc:'The rarest of soggy flora emerges.', gardenUnlock:'rare'},
+  {id:'g4',  icon:'🌺', name:'Epic Bloom',             cost:25, x:1280, y:660,  req:['g3','mid1'],         effect:'Unlock Epic seed packs.',            desc:'An epic bloom requires an epic empire.', gardenUnlock:'epic'},
+  {id:'g5',  icon:'🌟', name:'Legendary Grove',        cost:50, x:1280, y:840,  req:['g4','mid3'],         effect:'Unlock Legendary seed packs.',       desc:'The rarest plants only bloom for the truly soggy.', gardenUnlock:'legendary'},
+  {id:'g6',  icon:'💧', name:'Hydro Boost',            cost:8,  x:520,  y:1020, req:['g2'],                effect:'All plants grow 20% faster.',        desc:'The soggy essence accelerates all growth.', gardenBoost:{rarity:'all',speedMult:1.20}},
+  {id:'g7',  icon:'✨', name:'Golden Soil',            cost:15, x:520,  y:1200, req:['g6','g3'],           effect:'+50% coin chance for all plants.',   desc:'Gold dust blows in from the soggy treasury.', gardenBoost:{coinChanceBonus:0.5}},
+  {id:'g8',  icon:'🌾', name:'Bountiful Harvest',      cost:20, x:520,  y:1380, req:['g7'],                effect:'+40% empire yield on all harvests.', desc:'The empire grows even in the garden.', gardenBoost:{yieldMult:1.4}},
+];
+const powned=new Set();
+
+// Rebirth threshold modifiers from prestige
+let pRebirthEaseMult = 1; // <1 means easier
+
+function applyPrestigeEffects(){
+  pClickMult=1;pSecMult=1;pStartBonus=0;pDoubleSoggyCoins=false;pClickSecLink=false;
+  pGoldenFreqMult=1;pRebirthCoinMult=1;pRebirthEaseMult=1;pPassiveClickBonus=0;
+  for(const id of powned){
+    if(id==='root'){pClickMult*=1.2;pSecMult*=1.2;}
+    if(id==='cl1') pClickMult*=1.5;
+    if(id==='cl2') pClickMult*=2;
+    if(id==='cl3') pClickMult*=3;
+    if(id==='cl4') pClickMult*=5;
+    if(id==='cl5') pClickMult*=10;
+    if(id==='cl6') {} // handled specially on click
+    if(id==='cl7') pClickMult*=15;
+    if(id==='ps1') pSecMult*=1.5;
+    if(id==='ps2') pSecMult*=2;
+    if(id==='ps3') pSecMult*=3;
+    if(id==='ps4') pSecMult*=5;
+    if(id==='ps5') pSecMult*=10;
+    if(id==='ps6') pSecMult*=15;
+    if(id==='ps7') pSecMult*=25;
+    if(id==='mid1') pStartBonus+=100;
+    if(id==='mid2'){pClickMult*=1.5;pSecMult*=1.5;}
+    if(id==='mid3') pDoubleSoggyCoins=true;
+    if(id==='mid4') pClickSecLink=true;
+    if(id==='mid5') pStartBonus+=1000;
+    if(id==='mid6') pRebirthCoinMult*=3;
+    if(id==='gld1') pGoldenFreqMult*=1.25;
+    if(id==='gld2') {} // golden value handled in golden click
+    if(id==='gld3') pGoldenFreqMult*=1.5;
+    if(id==='gld4') {} // golden mega handled in golden click
+    if(id==='rb1') {} // flat +1 coin, handled in rebirth
+    if(id==='rb2') pRebirthEaseMult*=0.90;
+    if(id==='rb3') pRebirthCoinMult*=1.5;
+    if(id==='rb4') pRebirthEaseMult*=0.80;
+    if(id==='rb5') pRebirthCoinMult*=2;
+    if(id==='omega'){pClickMult*=10;pSecMult*=10;}
+  }
+  gardenRecomputeBonus();
+}
+
+function goldenValueMult(){
+  let m=1;
+  if(powned.has('gld2')) m*=1.5;
+  if(powned.has('gld4')) m*=3;
+  return m;
+}
+
+function rebirthBonusCoins(){
+  let b=0;
+  if(powned.has('rb1')) b+=1;
+  return b;
+}
+
+// ══════════════════════════════════════════════════════
+// 🌱 GARDEN SYSTEM — REBALANCED
+// Common: 200K pets / 10 min, scales up from there
+// ══════════════════════════════════════════════════════
+const SEED_PACKS = {
+  //             baseCost   costMult costType  growSec  roiMult coinChance coinMin coinMax
+  common:    { name:'Soggy Seedling',      rarity:'common',    baseCost:200000, costMult:1.35, costType:'pets',  growSec:600,   roiMult:2.2,  coinChance:0.05,  coinMin:1, coinMax:1, prestigeReq:null, emoji:'🌱', color:'var(--col-common)'    },
+  uncommon:  { name:'Damp Sprout',         rarity:'uncommon',  baseCost:2000000,costMult:1.45, costType:'pets',  growSec:1800,  roiMult:3.5,  coinChance:0.12,  coinMin:1, coinMax:1, prestigeReq:'g1', emoji:'🌿', color:'var(--col-uncommon)'  },
+  rare:      { name:'Soggy Flowers',       rarity:'rare',      baseCost:5,      costMult:1.55, costType:'coins', growSec:4800,  roiMult:6.0,  coinChance:0.22,  coinMin:1, coinMax:2, prestigeReq:'g3', emoji:'🌺', color:'var(--col-rare)'      },
+  epic:      { name:"Emperor's Bloom",     rarity:'epic',      baseCost:12,     costMult:1.65, costType:'coins', growSec:12000, roiMult:10.0, coinChance:0.32,  coinMin:2, coinMax:4, prestigeReq:'g4', emoji:'🪷', color:'var(--col-epic)'      },
+  legendary: { name:"Lord Soggy's Flower", rarity:'legendary', baseCost:25,     costMult:1.75, costType:'coins', growSec:28800, roiMult:22.0, coinChance:0.50,  coinMin:4, coinMax:8, prestigeReq:'g5', emoji:'🌟', color:'var(--col-legendary)' },
+};
+
+const gardenPlantCount = { common:0, uncommon:0, rare:0, epic:0, legendary:0 };
+
+function gardenCurrentCost(rarity) {
+  const pack = SEED_PACKS[rarity];
+  return Math.floor(pack.baseCost * Math.pow(pack.costMult, gardenPlantCount[rarity]));
+}
+
+let gardenPlots = [null, null, null];
+let pendingHarvestIdx = -1;
+let pendingHarvestData = null;
+let gardenSpeedMult = 1;
+let gardenCoinChanceBonus = 0;
+let gardenYieldMult = 1;
+let gardenUnlockedRarities = new Set(['common']);
+
+function gardenRecomputeBonus(){
+  gardenSpeedMult=1;gardenCoinChanceBonus=0;gardenYieldMult=1;
+  gardenUnlockedRarities=new Set(['common']);
+  const basePlots=3;
+  let extraPlots=0;
+  for(const id of powned){
+    const node=ptree.find(n=>n.id===id);if(!node)continue;
+    if(node.gardenUnlock) gardenUnlockedRarities.add(node.gardenUnlock);
+    if(node.gardenBoost){
+      const b=node.gardenBoost;
+      if(b.speedMult) gardenSpeedMult*=b.speedMult;
+      if(b.coinChanceBonus) gardenCoinChanceBonus+=b.coinChanceBonus;
+      if(b.yieldMult) gardenYieldMult*=b.yieldMult;
+    }
+    if(node.gardenPlot) extraPlots+=1;
+    if(node.gardenPlots) extraPlots+=node.gardenPlots;
+  }
+  const needed=basePlots+extraPlots;
+  while(gardenPlots.length<needed) gardenPlots.push(null);
+  while(gardenPlots.length>needed && gardenPlots[gardenPlots.length-1]===null) gardenPlots.pop();
+  if(gardenPlots.length<3) while(gardenPlots.length<3) gardenPlots.push(null);
+}
+
+function gardenEffectiveGrowSec(pack){
+  return Math.ceil(pack.growSec / gardenSpeedMult);
+}
+
+function gardenPlantSeed(rarity){
+  const pack=SEED_PACKS[rarity];
+  if(!pack) return;
+  if(!gardenUnlockedRarities.has(rarity)){showToast('🔒 Unlock this seed type in the prestige tree first!');return;}
+  const emptyIdx=gardenPlots.findIndex(p=>p===null);
+  if(emptyIdx<0){showToast('🌱 No empty plots! Harvest something first.');return;}
+  const cost = gardenCurrentCost(rarity);
+  if(pack.costType==='pets'){
+    if(pets<cost){showToast(`💧 Need ${fmt(cost)} empires for this seed!`);return;}
+    pets-=cost;
+  } else {
+    if(soggyCoins<cost){showToast(`🪙 Need ${cost} SoggyCoins for this seed!`);return;}
+    soggyCoins-=cost;
+  }
+  const coinChanceFull = Math.min(0.90, pack.coinChance + gardenCoinChanceBonus);
+  const lockedCoinRoll = Math.random() < coinChanceFull;
+  const lockedCoins = lockedCoinRoll ? (pack.coinMin + Math.floor(Math.random()*(pack.coinMax-pack.coinMin+1))) : 0;
+  const growSec=gardenEffectiveGrowSec(pack);
+  gardenPlantCount[rarity]++;
+  gardenPlots[emptyIdx]={
+    rarity,name:pack.name,emoji:pack.emoji,
+    plantedAt:Date.now(),growMs:growSec*1000,harvestedAt:null,
+    lockedCoinRoll, lockedCoins, coinChancePct: Math.round(coinChanceFull*100),
+    plantNumber: gardenPlantCount[rarity]
+  };
+  render();renderGarden();
+}
+
+function gardenHarvestPlot(idx){
+  const plot=gardenPlots[idx];
+  if(!plot) return;
+  const pack=SEED_PACKS[plot.rarity];
+  const elapsed=Date.now()-plot.plantedAt;
+  const progress=Math.min(1, elapsed/plot.growMs);
+  const isReady=progress>=1;
+  const effectiveSec=gardenEffectiveGrowSec(pack);
+  const baseEps=Math.max(eps(), 1);
+  const rawYield=baseEps * effectiveSec * pack.roiMult * gardenYieldMult;
+  const earlyMult=isReady ? 1 : Math.pow(progress, 1.5);
+  const empireYield=Math.floor(rawYield * earlyMult);
+  const coinsYield = isReady ? plot.lockedCoins : 0;
+  const rollsCoin = isReady && plot.lockedCoinRoll;
+  pendingHarvestIdx=idx;
+  pendingHarvestData={empireYield,coinsYield,rollsCoin,isReady,progress,earlyMult,rawYield,
+    coinChancePct:plot.coinChancePct||Math.round(pack.coinChance*100),
+    rarity:plot.rarity,emoji:plot.emoji,name:plot.name,pack};
+  showHarvestPopup();
+}
+
+function showHarvestPopup(){
+  const d=pendingHarvestData;
+  document.getElementById('hp-emoji').textContent=d.emoji;
+  document.getElementById('hp-title').textContent=d.isReady?'✨ Harvest Ready!':'🌿 Early Harvest';
+  document.getElementById('hp-sub').textContent=d.isReady?`Your ${d.name} has fully ripened.`:`Only ${Math.round(d.progress*100)}% grown — reduced rewards.`;
+  const earlyWarn=document.getElementById('hp-early-warn');
+  if(!d.isReady){
+    const yieldPct=Math.round(d.earlyMult*100);
+    earlyWarn.style.display='block';
+    earlyWarn.textContent=`⚠️ Early harvest: ${yieldPct}% empire yield · No coins until fully grown`;
+  } else earlyWarn.style.display='none';
+  const rewardsEl=document.getElementById('hp-rewards');
+  const prevPlantNum = Math.max(0, (gardenPlantCount[d.rarity]||1)-1);
+  const costStr=d.pack.costType==='pets'?`💧 ${fmt(Math.floor(d.pack.baseCost * Math.pow(d.pack.costMult, prevPlantNum)))}`:`🪙 ${Math.floor(d.pack.baseCost * Math.pow(d.pack.costMult, prevPlantNum))}`;
+  const roiStr=d.isReady?`${d.pack.roiMult}× ROI`:`${Math.round(d.earlyMult*d.pack.roiMult*10)/10}× ROI`;
+  let html=`
+    <div class="hp-reward-row" style="border-color:rgba(255,255,255,.05)">
+      <span class="hp-reward-label" style="color:rgba(255,255,255,.25)">Invested</span>
+      <span class="hp-reward-val" style="color:rgba(255,255,255,.3);font-size:.7rem">${costStr} seed · ${fmtSec(gardenEffectiveGrowSec(d.pack))} grow</span>
+    </div>
+    <div class="hp-reward-row">
+      <span class="hp-reward-label">💧 Soggy Empires</span>
+      <span class="hp-reward-val" style="color:#7fff90">+${fmt(d.empireYield)} <span style="font-size:.65rem;color:rgba(127,255,144,.5)">(${roiStr})</span></span>
+    </div>`;
+  if(d.coinsYield>0){
+    html+=`<div class="hp-reward-row"><span class="hp-reward-label">🪙 SoggyCoins</span><span class="hp-reward-val" style="color:#ffe14a">+${d.coinsYield} <span style="font-size:.62rem;color:rgba(255,225,74,.45)">LUCKY!</span></span></div>`;
+  } else {
+    const chanceStr = d.isReady ? `${d.coinChancePct}% was your chance` : `Must be fully grown for coins`;
+    html+=`<div class="hp-reward-row"><span class="hp-reward-label">🪙 SoggyCoins</span><span class="hp-reward-val" style="color:rgba(255,255,255,.18);font-size:.7rem">None · ${chanceStr}</span></div>`;
+  }
+  rewardsEl.innerHTML=html;
+  document.getElementById('harvest-popup').classList.add('show');
+}
+
+function confirmHarvest(){
+  const d=pendingHarvestData;
+  if(!d) return;
+  pets+=d.empireYield;stats.totalEmpires+=d.empireYield;stats.gardenEmpires+=d.empireYield;stats.gardenHarvests++;
+  if(d.coinsYield>0){soggyCoins+=d.coinsYield;stats.gardenCoins+=d.coinsYield;}
+  gardenPlots[pendingHarvestIdx]=null;
+  pendingHarvestIdx=-1;pendingHarvestData=null;
+  document.getElementById('harvest-popup').classList.remove('show');
+  render();renderGarden();checkGardenNotify();
+}
+
+function checkGardenNotify(){
+  const anyReady=gardenPlots.some(p=>p&&(Date.now()-p.plantedAt)>=p.growMs);
+  const notifyEl=document.getElementById('garden-notify');
+  notifyEl.classList.toggle('show',anyReady);
+  if(anyReady){
+    const toast=document.getElementById('garden-toast');
+    toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3500);
+  }
+}
+
+function openGarden(){renderGarden();document.getElementById('garden-panel').classList.add('open');}
+function closeGarden(){document.getElementById('garden-panel').classList.remove('open');}
+function renderGarden(){renderSeedPacks();renderGardenGrid();}
+
+function rarityColor(r){return{common:'var(--col-common)',uncommon:'var(--col-uncommon)',rare:'var(--col-rare)',epic:'var(--col-epic)',legendary:'var(--col-legendary)'}[r]||'#fff';}
+function rarityDot(r){return{common:'#7fff90',uncommon:'#60d0ff',rare:'#c080ff',epic:'#ff9040',legendary:'#ffe14a'}[r]||'#fff';}
+
+function renderSeedPacks(){
+  const rarities=['common','uncommon','rare','epic','legendary'];
+  document.getElementById('seed-packs-row').innerHTML=rarities.map(r=>{
+    const pack=SEED_PACKS[r];
+    const unlocked=gardenUnlockedRarities.has(r);
+    const hasEmptyPlot=gardenPlots.some(p=>p===null);
+    const currentCost = gardenCurrentCost(r);
+    const canAfford=pack.costType==='pets'?pets>=currentCost:soggyCoins>=currentCost;
+    const costStr=pack.costType==='pets'?`💧 ${fmt(currentCost)}`:`🪙 ${currentCost}`;
+    const growStr=fmtSec(gardenEffectiveGrowSec(pack));
+    const lockNode=pack.prestigeReq?ptree.find(n=>n.id===pack.prestigeReq):null;
+    const lockName=lockNode?lockNode.name:'';
+    const imgHtml=PACK_IMAGES[r]?`<img class="seed-pack-icon" src="${PACK_IMAGES[r]}" alt="${pack.name}"/>`:`<span class="seed-pack-icon-emoji">${pack.emoji}</span>`;
+    const affdClass=unlocked&&!canAfford?' cant-afford':'';
+    const timesPlanted = gardenPlantCount[r];
+    const coinPctDisplay = Math.round(Math.min(90, pack.coinChance*100 + gardenCoinChanceBonus*100));
+    return `<div class="seed-pack ${unlocked?'':'locked'}${affdClass}" data-rarity="${r}" onclick="${unlocked&&hasEmptyPlot?`gardenPlantSeed('${r}')`:''}" title="${unlocked?pack.name:'Unlock in Prestige Tree: '+lockName}">
+      ${imgHtml}
+      <div class="seed-pack-name" style="color:${rarityColor(r)}">${pack.name}</div>
+      <div class="seed-pack-cost" style="color:${rarityColor(r)}">${unlocked?costStr:''}</div>
+      ${unlocked?`<div class="seed-pack-lock" style="color:rgba(255,255,255,.5)">⏱ ${growStr}</div>
+      <div class="seed-pack-lock" style="color:rgba(255,255,255,.35)">×${pack.roiMult} ROI</div>
+      <div class="seed-pack-lock" style="color:rgba(255,225,74,.35)">🪙 ${coinPctDisplay}%</div>
+      ${timesPlanted>0?`<div class="seed-pack-scale" style="color:rgba(255,200,60,.45)">×${timesPlanted} planted</div>`:''}
+      `
+      :`<div class="seed-pack-lock">🔒 ${lockName}</div>`}
+    </div>`;
+  }).join('');
+}
+
+function renderGardenGrid(){
+  const now=Date.now();
+  document.getElementById('garden-grid').innerHTML=gardenPlots.map((plot,i)=>{
+    if(!plot){
+      const potHtml=POT_EMPTY_IMG?`<img src="${POT_EMPTY_IMG}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;opacity:.3" alt="pot"/>`:`<div style="font-size:2rem;opacity:.3">🪴</div>`;
+      return `<div class="plant-pot empty" onclick="openSeedChooserFor(${i})">
+        ${potHtml}<div class="empty-plot-plus">+</div><div class="empty-plot-label">Plant a seed</div>
+      </div>`;
+    }
+    const elapsed=now-plot.plantedAt;
+    const progress=Math.min(1,elapsed/plot.growMs);
+    const ready=progress>=1;
+    const pct=Math.round(progress*100);
+    const remaining=ready?0:Math.ceil((plot.growMs-elapsed)/1000);
+    const pack=SEED_PACKS[plot.rarity];
+    const col=rarityColor(plot.rarity);
+    const dot=rarityDot(plot.rarity);
+    const plantImgHtml=PLANT_IMAGES[plot.rarity]?`<img class="pot-plant-img${progress>0?' visible':''}" src="${PLANT_IMAGES[plot.rarity]}" alt="plant"/>`:'';
+    const potImgHtml=POT_EMPTY_IMG?`<img src="${POT_EMPTY_IMG}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" alt="pot"/>`:`<span style="font-size:2.2rem">${plot.emoji}</span>`;
+    const rarityNames={common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'};
+    const harvestBtnStyle=`background:${ready?`linear-gradient(135deg,#1a6b20,#2ea832,#50d050)`:`rgba(255,255,255,.07)`};color:${ready?'#fff':col};border:1px solid ${ready?'transparent':col+'44'}`;
+    const coinHint = ready && plot.lockedCoinRoll
+      ? `<div style="font-size:.55rem;color:#ffe14a;margin-top:-4px">🪙 Coin inside!</div>`
+      : (ready ? `<div style="font-size:.55rem;color:rgba(255,255,255,.2);margin-top:-4px">No coin</div>` : '');
+    return `<div class="plant-pot ${ready?'ready':''}" data-rarity="${plot.rarity}" onclick="gardenHarvestPlot(${i})">
+      <div class="pot-img-wrap">${potImgHtml}${plantImgHtml}<div class="pot-rarity-dot" style="background:${dot};color:${dot}"></div></div>
+      <div class="pot-name">${plot.name}</div>
+      <div class="pot-rarity-badge rarity-${plot.rarity}">${rarityNames[plot.rarity]}</div>
+      <div class="pot-progress-wrap"><div class="pot-progress-bar" style="width:${pct}%;background:${col}"></div></div>
+      <div class="pot-timer">${ready?'✨ Ready!':fmtSec(remaining)+' left'}</div>
+      ${coinHint}
+      <button class="pot-harvest-btn" style="${harvestBtnStyle}">${ready?'🌾 Harvest!':'🪴 Harvest Early'}</button>
+    </div>`;
+  }).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('garden-toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function fmtSec(s){
+  s=Math.floor(s);const m=Math.floor(s/60),h=Math.floor(m/60);
+  if(h>0) return `${h}h ${m%60}m`;
+  if(m>0) return `${m}m ${s%60}s`;
+  return `${s}s`;
+}
+
+let gardenInterval = null;
+function startGardenInterval(){
+  if(gardenInterval) clearInterval(gardenInterval);
+  gardenInterval = setInterval(()=>{
+    checkGardenNotify();
+    if(document.getElementById('garden-panel').classList.contains('open')) renderGardenGrid();
+  }, 5000);
+}
+startGardenInterval();
+
+// ══════════════════════════════════════════════════════
+// FORMAT + HELPERS
+// ══════════════════════════════════════════════════════
+function fmt(n){
+  n=Math.floor(n);
+  if(n>=1e18) return (n/1e18).toFixed(2)+'Qi';
+  if(n>=1e15) return (n/1e15).toFixed(2)+'Qa';
+  if(n>=1e12) return (n/1e12).toFixed(2)+'T';
+  if(n>=1e9)  return (n/1e9).toFixed(2)+'B';
+  if(n>=1e6)  return (n/1e6).toFixed(2)+'M';
+  if(n>=1e3)  return (n/1e3).toFixed(1)+'K';
+  return n.toString();
+}
+function fmtTime(ms){
+  const s=Math.floor(ms/1000),m=Math.floor(s/60),h=Math.floor(m/60),d=Math.floor(h/24);
+  if(d>0) return `${d}d ${h%24}h ${m%60}m`;
+  if(h>0) return `${h}h ${m%60}m ${s%60}s`;
+  if(m>0) return `${m}m ${s%60}s`;
+  return `${s}s`;
+}
+function epc(){let v=Math.ceil(perClick*pClickMult);if(pClickSecLink)v+=Math.floor(perSec*pSecMult/10);return v;}
+function eps(){return perSec*pSecMult;}
+
+// ══════════════════════════════════════════════════════
+// SAVE / LOAD / WIPE
+// ══════════════════════════════════════════════════════
+function getSaveData(){
+  return {
+    pets,perClick,perSec,rebirths,soggyCoins,rebirthThreshold,
+    owned:Object.fromEntries(Object.entries(owned)),
+    powned:Array.from(powned),
+    activeSkin,
+    stats:{...stats},
+    gardenPlots:gardenPlots.map(p=>p?{...p}:null),
+    gardenPlotsLen:gardenPlots.length,
+    gardenPlantCount:{...gardenPlantCount},
+    perfSettings:{...perfSettings},
+    v:4
+  };
+}
+function saveGame(){
+  try{
+    localStorage.setItem('soggyEmpireSave', JSON.stringify(getSaveData()));
+    showToast('💾 Empire saved!');
+  }catch(e){showToast('❌ Save failed!');}
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem('soggyEmpireSave');
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    pets=d.pets||0;perClick=d.perClick||1;perSec=d.perSec||0;
+    rebirths=d.rebirths||0;soggyCoins=d.soggyCoins||0;
+    rebirthThreshold=d.rebirthThreshold||5e8;
+    if(d.owned) Object.assign(owned,d.owned);
+    if(d.powned) d.powned.forEach(id=>powned.add(id));
+    if(d.activeSkin) applySkin(d.activeSkin);
+    if(d.stats) Object.assign(stats,d.stats);
+    if(d.gardenPlots){
+      gardenPlots=d.gardenPlots.map(p=>p?{...p}:null);
+      while(gardenPlots.length<3) gardenPlots.push(null);
+    }
+    if(d.gardenPlantCount) Object.assign(gardenPlantCount, d.gardenPlantCount);
+    if(d.perfSettings) Object.assign(perfSettings, d.perfSettings);
+    applyPrestigeEffects();
+    render();renderTree();renderGarden();renderSettings();
+  }catch(e){console.warn('Load failed',e);}
+}
+function wipeGame(){
+  if(!confirm('⚠️ WIPE ALL PROGRESS?\n\nThis will delete your entire soggy empire. This cannot be undone!\n\nAre you really really sure?')) return;
+  localStorage.removeItem('soggyEmpireSave');
+  pets=0;perClick=1;perSec=0;rebirths=0;soggyCoins=0;rebirthThreshold=5e8;
+  upgrades.forEach(u=>owned[u.id]=0);
+  powned.clear();activeSkin='default';
+  Object.assign(stats,{totalClicks:0,totalEmpires:0,goldenClicks:0,goldenEarned:0,totalUpgradesBought:0,startTime:Date.now(),peakPerSec:0,peakPerClick:0,gardenHarvests:0,gardenEmpires:0,gardenCoins:0});
+  gardenPlots=[null,null,null];
+  Object.keys(gardenPlantCount).forEach(k=>gardenPlantCount[k]=0);
+  pClickMult=1;pSecMult=1;pStartBonus=0;pDoubleSoggyCoins=false;pClickSecLink=false;
+  pGoldenFreqMult=1;pRebirthCoinMult=1;pRebirthEaseMult=1;
+  gardenSpeedMult=1;gardenCoinChanceBonus=0;gardenYieldMult=1;gardenUnlockedRarities=new Set(['common']);
+  applySkin('default');
+  render();renderTree();renderGarden();renderSkins();
+  showToast('💀 Empire wiped. Start fresh!');
+}
+
+// Auto-save every 30 seconds
+setInterval(saveGame, 30000);
+
+// ══════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════
+function render(){
+  document.getElementById('cnt-num').textContent=fmt(pets);
+  document.getElementById('cnt-sub').textContent=rebirths>0?`🌊 ${rebirths} floods · 🪙 ${fmt(soggyCoins)} SoggyCoins`:'';
+  document.getElementById('coins-display').textContent='💧 '+fmt(pets);
+  document.getElementById('passive').textContent=`+${fmt(eps())}/sec  ·  +${fmt(epc())}/tap`;
+  document.getElementById('soggycoins-count').textContent=fmt(soggyCoins);
+  if(eps()>stats.peakPerSec) stats.peakPerSec=eps();
+  if(epc()>stats.peakPerClick) stats.peakPerClick=epc();
+  renderShop();renderRebirthTab();
+}
+
+function renderShop(){
+  document.getElementById('shop-items').innerHTML=upgrades.map(u=>{
+    const qty = buyQty === 'max' ? calcBuyMax(u) : calcBuyN(u, buyQty);
+    const c = qty.totalCost;
+    const n = qty.count;
+    const nextCost = Math.floor(u.base * Math.pow(u.mult, owned[u.id]));
+    const bon=[];if(u.pc)bon.push(`+${u.pc}/tap`);if(u.ps)bon.push(`+${u.ps}/sec`);
+    const qtyLabel = buyQty === 'max' ? (n > 0 ? `Buy ×${n}` : `×MAX`) : (n > 1 ? `×${n}` : '');
+    const cantAfford = pets < c;
+    return `<div class="item ${cantAfford?'cant-afford':''}" onclick="buy('${u.id}')">
+      <img class="item-icon-img" src="${UPGRADE_IMG}" alt="${u.name}"/>
+      <div class="item-info">
+        <div class="item-name">${u.name}</div>
+        <div class="item-desc">${u.desc}</div>
+        <div class="item-bonus">${bon.join(' · ')}</div>
+      </div>
+      <div class="item-right">
+        <div class="item-cost">💧 ${fmt(c)}</div>
+        <div class="item-owned">×${owned[u.id]}</div>
+        ${qtyLabel?`<div class="item-qty-badge">${qtyLabel}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRebirthTab(){
+  const effectiveThreshold = Math.floor(rebirthThreshold * pRebirthEaseMult);
+  const can=pets>=effectiveThreshold;
+  document.getElementById('rebirth-btn').disabled=!can;
+  document.getElementById('rebirth-cost-display').textContent=`Required: ${fmt(effectiveThreshold)} soggy cat empires`;
+  let willEarn=Math.max(1,Math.floor(Math.log10(Math.max(10,pets)/1e7)*4)+2);
+  willEarn = Math.floor(willEarn * pRebirthCoinMult);
+  if(pDoubleSoggyCoins) willEarn*=2;
+  willEarn += rebirthBonusCoins();
+  document.getElementById('rebirth-earn-display').textContent=can?`You will earn: 🪙 ${willEarn} SoggyCoins`:'';
+  document.getElementById('rebirth-count-display').textContent=`Floods completed: ${rebirths}  ·  🪙 ${fmt(soggyCoins)} SoggyCoins`;
+}
+
+function renderStats(){
+  const runtime=Date.now()-stats.startTime;
+  const totalUpgrades=upgrades.reduce((s,u)=>s+owned[u.id],0);
+  // Stats only — no save/wipe buttons here
+  document.getElementById('stats-content').innerHTML=`
+    <div class="stat-group">
+      <div class="stat-group-title">⏱ Session</div>
+      <div class="stat-row"><span class="stat-label">Run time</span><span class="stat-value">${fmtTime(runtime)}</span></div>
+      <div class="stat-row"><span class="stat-label">Total rebirths</span><span class="stat-value">${rebirths}</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title">💧 Production</div>
+      <div class="stat-row"><span class="stat-label">All-time empires</span><span class="stat-value">${fmt(stats.totalEmpires)}</span></div>
+      <div class="stat-row"><span class="stat-label">Current per sec</span><span class="stat-value">${fmt(eps())}/s</span></div>
+      <div class="stat-row"><span class="stat-label">Current per click</span><span class="stat-value">${fmt(epc())}/tap</span></div>
+      <div class="stat-row"><span class="stat-label">Peak per sec</span><span class="stat-value">${fmt(stats.peakPerSec)}/s</span></div>
+      <div class="stat-row"><span class="stat-label">Peak per click</span><span class="stat-value">${fmt(stats.peakPerClick)}/tap</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title">🖱 Clicks</div>
+      <div class="stat-row"><span class="stat-label">Total cat clicks</span><span class="stat-value">${fmt(stats.totalClicks)}</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title" style="color:#ffe14a">✨ Golden Soggy Cats</div>
+      <div class="stat-row"><span class="stat-label">Golden cats clicked</span><span class="stat-value stat-gold">${stats.goldenClicks}</span></div>
+      <div class="stat-row"><span class="stat-label">Empires from golden</span><span class="stat-value stat-gold">${fmt(stats.goldenEarned)}</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title" style="color:var(--col-common)">🌱 Soggy Garden</div>
+      <div class="stat-row"><span class="stat-label">Total harvests</span><span class="stat-value">${stats.gardenHarvests}</span></div>
+      <div class="stat-row"><span class="stat-label">Empires from garden</span><span class="stat-value" style="color:var(--col-common)">${fmt(stats.gardenEmpires)}</span></div>
+      <div class="stat-row"><span class="stat-label">Coins from garden</span><span class="stat-value" style="color:#ffe14a">${stats.gardenCoins}</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title">🛁 Upgrades</div>
+      <div class="stat-row"><span class="stat-label">Total bought</span><span class="stat-value">${totalUpgrades}</span></div>
+      <div class="stat-row"><span class="stat-label">Types unlocked</span><span class="stat-value">${upgrades.filter(u=>owned[u.id]>0).length} / ${upgrades.length}</span></div>
+    </div>
+    <div class="stat-group">
+      <div class="stat-group-title">🪙 Prestige</div>
+      <div class="stat-row"><span class="stat-label">SoggyCoins held</span><span class="stat-value">${fmt(soggyCoins)}</span></div>
+      <div class="stat-row"><span class="stat-label">Prestige nodes owned</span><span class="stat-value">${powned.size} / ${ptree.length}</span></div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// SETTINGS — with Save/Wipe and Creator Credit
+// ══════════════════════════════════════════════════════
+function renderSettings(){
+  const el = document.getElementById('settings-content');
+  if(!el) return;
+  el.innerHTML = `
+    <div class="settings-group">
+      <div class="settings-group-title">🎮 Performance</div>
+      <div class="setting-row">
+        <span class="setting-label">FPS Limit</span>
+        <div style="display:flex;gap:6px">
+          <button class="toggle-btn ${perfSettings.fpsLimit===30?'toggle-on':'toggle-off'}" onclick="setFPS(30)">30 FPS</button>
+          <button class="toggle-btn ${perfSettings.fpsLimit===60?'toggle-on':'toggle-off'}" onclick="setFPS(60)">60 FPS</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Falling Cats</span>
+        <button class="toggle-btn ${perfSettings.fallingCatsEnabled?'toggle-on':'toggle-off'}" onclick="toggleFallingCats()">
+          ${perfSettings.fallingCatsEnabled?'ON':'OFF'}
+        </button>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Click Particles</span>
+        <button class="toggle-btn ${perfSettings.particlesEnabled?'toggle-on':'toggle-off'}" onclick="toggleParticles()">
+          ${perfSettings.particlesEnabled?'ON':'OFF'}
+        </button>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-group-title">🔊 Audio</div>
+      <div class="setting-row">
+        <span class="setting-label">Background Music</span>
+        <button class="toggle-btn ${perfSettings.audioEnabled?'toggle-on':'toggle-off'}" onclick="toggleAudio()">
+          ${perfSettings.audioEnabled?'ON':'OFF'}
+        </button>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Volume</span>
+        <div class="range-wrap">
+          <input type="range" min="0" max="100" value="${Math.round(perfSettings.volume*100)}" oninput="setVolume(this.value)" />
+          <span class="setting-value">${Math.round(perfSettings.volume*100)}%</span>
+        </div>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-group-title">💾 Save Data</div>
+      <div class="save-btn-row" style="margin-top:4px">
+        <button class="save-action-btn btn-save" onclick="saveGame()">💾 Save Now</button>
+        <button class="save-action-btn btn-wipe" onclick="wipeGame()">💀 Wipe Save</button>
+      </div>
+    </div>
+    <div style="color:rgba(255,255,255,.2);font-size:.65rem;text-align:center;padding:8px 0">
+      Tip: Reduce falling cats + lower FPS for best performance on older devices
+    </div>
+    <div class="creator-credit">
+      <div class="creator-text">✦ Created by Meatball ✦</div>
+      <div class="creator-sub">architect of the soggy empire</div>
+    </div>
+  `;
+}
+
+function setFPS(fps){
+  perfSettings.fpsLimit = fps;
+  renderSettings();
+}
+function toggleFallingCats(){
+  perfSettings.fallingCatsEnabled = !perfSettings.fallingCatsEnabled;
+  if(!perfSettings.fallingCatsEnabled) fallingCats = [];
+  renderSettings();
+}
+function toggleParticles(){
+  perfSettings.particlesEnabled = !perfSettings.particlesEnabled;
+  renderSettings();
+}
+function toggleAudio(){
+  perfSettings.audioEnabled = !perfSettings.audioEnabled;
+  const bgm = document.getElementById('bgm');
+  if(!perfSettings.audioEnabled){ bgm.pause(); }
+  else { bgm.play().catch(()=>{}); }
+  renderSettings();
+}
+function setVolume(v){
+  perfSettings.volume = v/100;
+  document.getElementById('bgm').volume = perfSettings.volume;
+  renderSettings();
+}
+
+// ══════════════════════════════════════════════════════
+// PRESTIGE TREE RENDER
+// ══════════════════════════════════════════════════════
+function renderTree(){
+  const wrap=document.getElementById('tree-canvas-wrap');
+  const svg=document.getElementById('tree-svg');
+  let lines='';
+  for(const node of ptree){
+    for(const reqId of node.req){
+      const from=ptree.find(n=>n.id===reqId);if(!from)continue;
+      const bothOwned=powned.has(reqId)&&powned.has(node.id);
+      const fromOwned=powned.has(reqId);
+      lines+=`<line x1="${from.x}" y1="${from.y}" x2="${node.x}" y2="${node.y}"
+        stroke="${bothOwned?'rgba(100,210,255,.75)':fromOwned?'rgba(100,180,255,.35)':'rgba(255,255,255,.07)'}"
+        stroke-width="${bothOwned?2.5:1.5}" stroke-dasharray="${bothOwned?'':'5,5'}"/>`;
+    }
+  }
+  svg.innerHTML=lines;
+  wrap.querySelectorAll('.pnode').forEach(e=>e.remove());
+  for(const node of ptree){
+    const allReq=node.req.every(r=>powned.has(r));
+    const isOwned=powned.has(node.id);
+    const canAfford=soggyCoins>=node.cost;
+    const status=isOwned?'owned':allReq?'unlocked':'locked';
+    const div=document.createElement('div');
+    div.className=`pnode ${status}`;
+    div.style.left=node.x+'px';div.style.top=node.y+'px';
+    const isGarden=node.id.startsWith('g');
+    const isGolden=node.id.startsWith('gld');
+    const isRebirth=node.id.startsWith('rb');
+    let circleStyle='';
+    if(isGarden&&isOwned) circleStyle='border-color:#7fff90;box-shadow:0 0 18px rgba(80,220,100,.5)';
+    else if(isGarden&&status==='unlocked') circleStyle='border-color:rgba(80,220,100,.5)';
+    else if(isGolden&&isOwned) circleStyle='border-color:#ffe14a;box-shadow:0 0 18px rgba(255,225,74,.5)';
+    else if(isGolden&&status==='unlocked') circleStyle='border-color:rgba(255,200,60,.5)';
+    else if(isRebirth&&isOwned) circleStyle='border-color:#ff9040;box-shadow:0 0 18px rgba(255,144,64,.5)';
+    else if(isRebirth&&status==='unlocked') circleStyle='border-color:rgba(255,120,40,.5)';
+    const costColor=isGolden?'#ffe14a':isRebirth?'#ff9040':isGarden?'#7fff90':'#60d0ff';
+    const iconHtml=node.icon==='PAW'?`<img class="pnode-img" src="${PAW_IMG}" alt="paw"/>`:node.icon;
+    div.innerHTML=`<div class="pnode-circle" style="${circleStyle}">${iconHtml}</div><div class="pnode-name">${node.name}</div><div class="pnode-cost" style="color:${costColor}">${isOwned?'✓ owned':'🪙 '+node.cost}</div>`;
+    div.addEventListener('mouseenter',e=>showTip(e,node,isOwned,status,canAfford));
+    div.addEventListener('touchstart',e=>showTip(e,node,isOwned,status,canAfford),{passive:true});
+    div.addEventListener('mouseleave',hideTip);
+    div.addEventListener('touchend',hideTip);
+    if(status==='unlocked'&&canAfford) div.addEventListener('click',e=>{e.stopPropagation();buyPrestige(node.id);});
+    wrap.appendChild(div);
+  }
+}
+
+const tooltip=document.getElementById('tooltip');
+function showTip(e,node,isOwned,status,canAfford){
+  const dispIcon=node.icon==='PAW'?'🐾':node.icon;
+  let lockMsg='';
+  if(status==='locked') lockMsg=`<div style="color:#ff8060;font-size:.62rem;margin-top:4px">🔒 Requires: ${node.req.join(', ')}</div>`;
+  tooltip.innerHTML=`<strong>${dispIcon} ${node.name}</strong><div>${node.desc}</div><div class="tt-effect">✦ ${node.effect}</div><div class="tt-cost">${isOwned?'✓ Already owned':`Cost: 🪙 ${node.cost} SoggyCoins${!canAfford?' (not enough)':''}`}</div>${lockMsg}`;
+  tooltip.style.display='block';
+  const r=e.target.getBoundingClientRect();
+  tooltip.style.left=Math.min(r.right+8,window.innerWidth-230)+'px';
+  tooltip.style.top=Math.max(4,r.top-30)+'px';
+}
+function hideTip(){tooltip.style.display='none';}
+
+// ══════════════════════════════════════════════════════
+// BUY
+// ══════════════════════════════════════════════════════
+function buy(id){
+  const u=upgrades.find(x=>x.id===id);
+  if(!u) return;
+  if(buyQty==='max'){
+    const {count,totalCost}=calcBuyMax(u);
+    if(count<1||pets<totalCost) return;
+    pets-=totalCost;owned[u.id]+=count;perClick+=u.pc*count;perSec+=u.ps*count;
+    stats.totalUpgradesBought+=count;
+  } else {
+    const n=buyQty;
+    const {totalCost}=calcBuyN(u,n);
+    if(pets<totalCost) return;
+    pets-=totalCost;owned[u.id]+=n;perClick+=u.pc*n;perSec+=u.ps*n;
+    stats.totalUpgradesBought+=n;
+  }
+  render();
+}
+
+function buyPrestige(id){
+  const node=ptree.find(n=>n.id===id);
+  if(!node||powned.has(id))return;
+  if(soggyCoins<node.cost)return;
+  if(!node.req.every(r=>powned.has(r)))return;
+  soggyCoins-=node.cost;powned.add(id);
+  applyPrestigeEffects();renderTree();render();
+  if(document.getElementById('garden-panel').classList.contains('open')) renderGarden();
+}
+
+// ══════════════════════════════════════════════════════
+// REBIRTH
+// ══════════════════════════════════════════════════════
+function doRebirth(){
+  const effectiveThreshold = Math.floor(rebirthThreshold * pRebirthEaseMult);
+  if(pets<effectiveThreshold)return;
+  let earned=Math.max(1,Math.floor(Math.log10(Math.max(10,pets)/1e7)*4)+2);
+  earned = Math.floor(earned * pRebirthCoinMult);
+  if(pDoubleSoggyCoins) earned*=2;
+  earned += rebirthBonusCoins();
+  soggyCoins+=earned;rebirths++;
+  rebirthThreshold=Math.floor(5e8*Math.pow(2.5,rebirths-1));
+  pets=0;perClick=1;perSec=0;
+  upgrades.forEach(u=>owned[u.id]=0);
+  perSec+=pStartBonus;
+  applyPrestigeEffects();renderTree();render();
+  switchTab('prestige');
+}
+
+// ══════════════════════════════════════════════════════
+// TABS + SHOP
+// ══════════════════════════════════════════════════════
+function switchTab(name){
+  const names=['upgrades','rebirth','prestige','skins','stats','settings'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='prestige')renderTree();
+  if(name==='skins')renderSkins();
+  if(name==='stats')renderStats();
+  if(name==='settings')renderSettings();
+}
+function toggleShop(){
+  const shop=document.getElementById('shop');
+  shop.classList.toggle('open');
+  document.body.classList.toggle('shop-open',shop.classList.contains('open'));
+}
+
+document.getElementById('harvest-popup').addEventListener('click',function(e){
+  if(e.target===this){this.classList.remove('show');pendingHarvestIdx=-1;pendingHarvestData=null;}
+});
+document.getElementById('garden-panel').addEventListener('click',function(e){
+  if(e.target===this) closeGarden();
+});
+
+// ══════════════════════════════════════════════════════
+// TREE DRAG PAN
+// ══════════════════════════════════════════════════════
+(function(){
+  const vp=document.getElementById('tree-viewport');
+  let drag=false,sx=0,sy=0,slx=0,sly=0;
+  const gp=e=>e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
+  vp.addEventListener('mousedown',e=>{drag=true;const p=gp(e);sx=p.x;sy=p.y;slx=vp.scrollLeft;sly=vp.scrollTop;});
+  vp.addEventListener('touchstart',e=>{drag=true;const p=gp(e);sx=p.x;sy=p.y;slx=vp.scrollLeft;sly=vp.scrollTop;},{passive:true});
+  window.addEventListener('mousemove',e=>{if(!drag)return;const p=gp(e);vp.scrollLeft=slx-(p.x-sx);vp.scrollTop=sly-(p.y-sy);});
+  window.addEventListener('touchmove',e=>{if(!drag)return;const p=gp(e);vp.scrollLeft=slx-(p.x-sx);vp.scrollTop=sly-(p.y-sy);},{passive:true});
+  window.addEventListener('mouseup',()=>drag=false);
+  window.addEventListener('touchend',()=>drag=false);
+  setTimeout(()=>{vp.scrollLeft=600;vp.scrollTop=0;},80);
+})();
+
+// ══════════════════════════════════════════════════════
+// CAT IMAGE
+// ══════════════════════════════════════════════════════
+const catImg=new Image();
+catImg.crossOrigin='anonymous';
+catImg.src='https://res.cloudinary.com/dekgm2bas/image/upload/v1778116676/rubber_ducky_d6dlci.jpg';
+
+// ══════════════════════════════════════════════════════
+// CANVAS SETUP
+// ══════════════════════════════════════════════════════
+const rainCanvas=document.getElementById('rain-canvas');
+const rainCtx=rainCanvas.getContext('2d');
+const goldCanvas=document.getElementById('gold-canvas');
+const goldCtx=goldCanvas.getContext('2d');
+const burstCanvas=document.getElementById('burst-canvas');
+const burstCtx=burstCanvas.getContext('2d');
+
+function resizeAll(){[rainCanvas,goldCanvas,burstCanvas].forEach(c=>{c.width=window.innerWidth;c.height=window.innerHeight;});}
+resizeAll();window.addEventListener('resize',resizeAll);
+
+// ══════════════════════════════════════════════════════
+// AMBIENT FALLING CATS
+// ══════════════════════════════════════════════════════
+class FallingCat{
+  constructor(){this.reset(true);}
+  reset(fromTop=false){
+    this.size=38+Math.random()*52;this.x=Math.random()*window.innerWidth;
+    this.y=fromTop?-this.size-Math.random()*400:-this.size;
+    this.vy=0.9+Math.random()*1.8;this.vx=(Math.random()-.5)*0.6;
+    this.rot=Math.random()*Math.PI*2;this.rotV=(Math.random()-.5)*0.018;
+    this.alpha=0.15+Math.random()*0.2;this.wobble=Math.random()*Math.PI*2;
+    this.wobbleSpeed=0.012+Math.random()*0.018;this.wobbleAmp=0.4+Math.random()*0.8;
+  }
+  update(){this.wobble+=this.wobbleSpeed;this.x+=this.vx+Math.sin(this.wobble)*this.wobbleAmp;this.y+=this.vy;this.rot+=this.rotV;if(this.y>window.innerHeight+this.size+20)this.reset(false);}
+  draw(ctx){
+    if(!catImg.complete||!catImg.naturalWidth)return;
+    ctx.save();ctx.globalAlpha=this.alpha;ctx.translate(this.x,this.y);ctx.rotate(this.rot);
+    const h=this.size,r=h*0.22;ctx.beginPath();ctx.roundRect(-h/2,-h/2,h,h,r);ctx.clip();
+    ctx.drawImage(catImg,0,0,catImg.naturalWidth,catImg.naturalHeight,-h/2,-h/2,h,h);ctx.restore();
+  }
+}
+let fallingCats=[];
+const MAX_FALLING=60;
+function getTargetCount(){
+  if(!perfSettings.fallingCatsEnabled) return 0;
+  return Math.min(2+Math.floor(eps()/5)+Math.floor(epc()/10),MAX_FALLING);
+}
+function syncFallingCats(){const t=getTargetCount();while(fallingCats.length<t)fallingCats.push(new FallingCat());if(fallingCats.length>t)fallingCats.length=t;}
+
+// ══════════════════════════════════════════════════════
+// GOLDEN CATS — respects pGoldenFreqMult
+// ══════════════════════════════════════════════════════
+class GoldenCat{
+  constructor(){
+    this.size=70+Math.random()*50;this.x=80+Math.random()*(window.innerWidth-160);this.y=-this.size;
+    this.vy=0.7+Math.random()*0.9;this.vx=(Math.random()-.5)*0.5;this.rot=0;this.rotV=(Math.random()-.5)*0.012;
+    this.wobble=Math.random()*Math.PI*2;this.wobbleSpeed=0.008+Math.random()*0.01;this.wobbleAmp=1.2+Math.random()*1.5;
+    this.alpha=0;this.fadeIn=true;this.lifeLeft=420+Math.random()*200;this.shimmer=0;this.clicked=false;
+  }
+  get alive(){return !this.clicked&&this.lifeLeft>0;}
+  update(){
+    this.wobble+=this.wobbleSpeed;this.x+=this.vx+Math.sin(this.wobble)*this.wobbleAmp;this.y+=this.vy;this.rot+=this.rotV;this.shimmer+=0.07;
+    if(this.fadeIn){this.alpha=Math.min(1,this.alpha+0.025);if(this.alpha>=1)this.fadeIn=false;}
+    if(!this.fadeIn)this.lifeLeft--;
+    if(this.lifeLeft<60)this.alpha=Math.max(0,(this.lifeLeft/60)*1.0);
+  }
+  draw(ctx){
+    if(!catImg.complete||!catImg.naturalWidth)return;
+    ctx.save();ctx.globalAlpha=this.alpha;ctx.translate(this.x,this.y);ctx.rotate(this.rot);
+    const h=this.size,r=h*0.22;ctx.shadowColor='#ffe060';ctx.shadowBlur=18+Math.sin(this.shimmer)*6;
+    ctx.beginPath();ctx.roundRect(-h/2,-h/2,h,h,r);ctx.clip();
+    ctx.drawImage(catImg,0,0,catImg.naturalWidth,catImg.naturalHeight,-h/2,-h/2,h,h);
+    ctx.globalAlpha=0.38+Math.sin(this.shimmer)*0.1;ctx.fillStyle='rgba(255,210,40,0.45)';ctx.fillRect(-h/2,-h/2,h,h);
+    ctx.restore();
+    ctx.save();ctx.globalAlpha=this.alpha*0.7;ctx.strokeStyle='#ffe14a';ctx.lineWidth=2;ctx.shadowColor='#ffe060';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(this.x,this.y,h/2+4+Math.sin(this.shimmer*1.4)*3,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+  contains(px,py){return Math.abs(px-this.x)<this.size/2&&Math.abs(py-this.y)<this.size/2;}
+}
+let goldenCats=[];
+let goldenCooldown=goldenSpawnInterval();
+function goldenSpawnInterval(){
+  return Math.max(8000, Math.floor(36000 / pGoldenFreqMult));
+}
+function handleGoldenClick(px,py){
+  for(let i=goldenCats.length-1;i>=0;i--){
+    const g=goldenCats[i];
+    if(!g.clicked&&g.contains(px,py)){
+      g.clicked=true;
+      const baseReward=Math.max(Math.floor(eps()*60*13),Math.floor(pets*0.05+epc()*100+100));
+      const reward=Math.floor(baseReward * goldenValueMult());
+      pets+=reward;stats.goldenClicks++;stats.goldenEarned+=reward;stats.totalEmpires+=reward;render();
+      const pop=document.createElement('div');pop.className='gold-popup';pop.textContent=`✨ +${fmt(reward)} empires!`;
+      pop.style.left=px+'px';pop.style.top=(py-20)+'px';document.body.appendChild(pop);setTimeout(()=>pop.remove(),950);
+      for(let j=0;j<12;j++) if(perfSettings.particlesEnabled) burstCatsArr.push(new BurstCat(px,py,true));
+      goldenCats.splice(i,1);return true;
+    }
+  }
+  return false;
+}
+
+// ══════════════════════════════════════════════════════
+// BURST CATS
+// ══════════════════════════════════════════════════════
+class BurstCat{
+  constructor(x,y,gold=false){
+    this.x=x;this.y=y;this.gold=gold;
+    this.size=gold?22+Math.random()*18:16+Math.random()*18;
+    const angle=Math.random()*Math.PI*2,speed=gold?2.5+Math.random()*3:1.8+Math.random()*2.5;
+    this.vx=Math.cos(angle)*speed;this.vy=Math.sin(angle)*speed-1.8;
+    this.gravity=0.10+Math.random()*0.06;this.rot=Math.random()*Math.PI*2;this.rotV=(Math.random()-.5)*0.14;
+    this.alpha=1;this.fade=0.028+Math.random()*0.018;this.shimmer=Math.random()*Math.PI*2;
+  }
+  update(){this.vx*=0.97;this.vy+=this.gravity;this.x+=this.vx;this.y+=this.vy;this.rot+=this.rotV;this.shimmer+=0.1;this.alpha-=this.fade;}
+  draw(ctx){
+    if(this.alpha<=0||!catImg.complete||!catImg.naturalWidth)return;
+    ctx.save();ctx.globalAlpha=Math.max(0,this.alpha);
+    if(this.gold){ctx.shadowColor='#ffe060';ctx.shadowBlur=8;}
+    ctx.translate(this.x,this.y);ctx.rotate(this.rot);
+    const h=this.size,r=h*0.24;ctx.beginPath();ctx.roundRect(-h/2,-h/2,h,h,r);ctx.clip();
+    ctx.drawImage(catImg,0,0,catImg.naturalWidth,catImg.naturalHeight,-h/2,-h/2,h,h);
+    if(this.gold){ctx.globalAlpha=0.4;ctx.fillStyle='rgba(255,210,40,0.5)';ctx.fillRect(-h/2,-h/2,h,h);}
+    ctx.restore();
+  }
+  get dead(){return this.alpha<=0;}
+}
+let burstCatsArr=[];
+
+function spawnBurst(x,y){
+  if(!perfSettings.particlesEnabled) return;
+  const n=Math.min(4+Math.floor(perClick/8), 8);
+  for(let i=0;i<n;i++) burstCatsArr.push(new BurstCat(x,y,false));
+}
+
+// ══════════════════════════════════════════════════════
+// MAIN RENDER LOOP — FPS THROTTLE
+// ══════════════════════════════════════════════════════
+let lastSync=0;
+let lastFrameTime=0;
+
+(function loop(ts){
+  const fpsInterval = 1000 / perfSettings.fpsLimit;
+  const elapsed = ts - lastFrameTime;
+  if(elapsed >= fpsInterval) {
+    lastFrameTime = ts - (elapsed % fpsInterval);
+    rainCtx.clearRect(0,0,rainCanvas.width,rainCanvas.height);
+    if(ts-lastSync>500){lastSync=ts;syncFallingCats();}
+    for(const c of fallingCats){c.update();c.draw(rainCtx);}
+    goldCtx.clearRect(0,0,goldCanvas.width,goldCanvas.height);
+    goldenCooldown--;
+    if(goldenCooldown<=0){
+      goldenCooldown=goldenSpawnInterval();
+      goldenCats.push(new GoldenCat());
+    }
+    goldenCats=goldenCats.filter(g=>g.alive);
+    for(const g of goldenCats){g.update();g.draw(goldCtx);}
+    burstCtx.clearRect(0,0,burstCanvas.width,burstCanvas.height);
+    burstCatsArr=burstCatsArr.filter(p=>!p.dead);
+    for(const p of burstCatsArr){p.update();p.draw(burstCtx);}
+  }
+  requestAnimationFrame(loop);
+})(0);
+
+// ══════════════════════════════════════════════════════
+// CLICK HANDLING
+// ══════════════════════════════════════════════════════
+function getEventPos(e){
+  if(e.touches)return{x:e.touches[0].clientX,y:e.touches[0].clientY};
+  return{x:e.clientX,y:e.clientY};
+}
+goldCanvas.style.pointerEvents='auto';
+goldCanvas.addEventListener('click',function(e){const{x,y}=getEventPos(e);handleGoldenClick(x,y);});
+goldCanvas.addEventListener('touchend',function(e){const t=e.changedTouches[0];handleGoldenClick(t.clientX,t.clientY);},{passive:true});
+
+const catEl=document.getElementById('cat');
+function doClick(cx, cy){
+  pets+=epc();stats.totalClicks++;stats.totalEmpires+=epc();render();
+  spawnBurst(cx, cy);
+}
+catEl.addEventListener('click',function(e){doClick(e.clientX, e.clientY);});
+
+// ── SPACEBAR CLICK ──
+document.addEventListener('keydown',function(e){
+  if(e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){
+    e.preventDefault();
+    const r=catEl.getBoundingClientRect();
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    doClick(cx,cy);
+    catEl.style.filter='brightness(1.3)';
+    setTimeout(()=>catEl.style.filter='',80);
+  }
+});
+
+let hintHidden=false;
+function hideHint(){if(!hintHidden){hintHidden=true;const h=document.getElementById('spacebar-hint');h.style.opacity='0';setTimeout(()=>h.style.display='none',600);}}
+catEl.addEventListener('click',hideHint,{once:true});
+document.addEventListener('keydown',e=>{if(e.code==='Space') hideHint();},{once:true});
+
+// ══════════════════════════════════════════════════════
+// PASSIVE INCOME
+// ══════════════════════════════════════════════════════
+setInterval(()=>{const e=eps();if(e>0){pets+=e/20;stats.totalEmpires+=e/20;render();}},50);
+
+// ══════════════════════════════════════════════════════
+// VANILLA TILT
+// ══════════════════════════════════════════════════════
+VanillaTilt.init(catEl,{max:15,speed:400,scale:1.05,glare:true,'max-glare':.25});
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+document.getElementById('bg').style.backgroundImage="url('https://res.cloudinary.com/dekgm2bas/image/upload/v1778116676/rubber_ducky_d6dlci.jpg')";
+gardenRecomputeBonus();
+loadGame();
+render();renderTree();renderSkins();renderGarden();renderSettings();
+</script>
+
+<audio id="bgm" loop preload="auto" style="display:none">
+  <source src="https://files.catbox.moe/2svip7.mp3" type="audio/mpeg"/>
+</audio>
+<script>
+const _bgm=document.getElementById('bgm');
+_bgm.volume=perfSettings ? perfSettings.volume : 0.6;
+document.getElementById('cat').addEventListener('click',()=>{
+  if(perfSettings.audioEnabled && _bgm.paused) _bgm.play().catch(()=>{});
+},{passive:true});
+</script>
+</body>
+</html>
